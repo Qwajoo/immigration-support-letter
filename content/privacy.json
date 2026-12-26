@@ -1,0 +1,50 @@
+{
+  "title": "Privacy Policy — Immigration Support Letter",
+  "description": "How Immigration Support Letter handles letter-builder inputs, payment-verification data, contact messages and browser storage.",
+  "h1": "Privacy Policy",
+  "heroText": "This policy explains what Immigration Support Letter processes when you use the letter builder, buy export access or send a message. It is an independent site run by its owner and is not a law firm.",
+  "ctas": [
+    {
+      "label": "Ask a privacy question",
+      "href": "/contact/",
+      "primary": true
+    }
+  ],
+  "sections": [
+    {
+      "id": "data-we-process",
+      "title": "Information processed",
+      "body": "We limit processing to what is needed to provide the tool, complete orders and answer messages.",
+      "items": [
+        {
+          "title": "Letter details you enter",
+          "body": "Your draft may contain names, relationship history and other personal facts. Only include information you want in your letter, and avoid entering sensitive identifiers that the document does not need."
+        },
+        {
+          "title": "Order and payment data",
+          "body": "Payment details are entered with the payment provider. We receive transaction identifiers, payment status, purchased tier and entitlement records used to verify payment and enable clean exports, rather than your full card number."
+        },
+        {
+          "title": "Messages and technical logs",
+          "body": "When you use the contact form, we keep your message and the contact details you supply so the owner can respond. Standard hosting security logs may record IP address, browser information and request times."
+        }
+      ]
+    },
+    {
+      "id": "uses-and-sharing",
+      "title": "How information is used",
+      "body": "Draft details are used to assemble your requested letter text and preview. Order records are used to confirm purchases, prevent duplicate fulfilment and investigate access problems. Contact information is used to answer you and handle follow-up requests. Service providers that host the site or process payments handle relevant data under their own roles; we do not sell your personal information."
+    },
+    {
+      "id": "choices-and-rights",
+      "title": "Your choices",
+      "body": "You can clear or abandon a draft rather than pay for export. Depending on where you live, you may have rights to request access, correction or deletion of personal data we hold about you. Submit requests through our [contact page](/contact/); we may verify your identity before acting. Browser storage controls are described in our [cookie policy](/cookies/)."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Privacy Policy",
+    "url": "https://immigrationsupportletter.com/privacy/"
+  }
+}

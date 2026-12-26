@@ -1,0 +1,23 @@
+# Site memory
+
+<!-- site-memory/1 -->
+
+What this site's agents (the engineer, its repairs, the designer and the maker) decided and learned, so a mistake fixed once stays fixed.
+Every build, repair and design run reads it first. It is your file: edit, add or delete any line, and add sections of your own.
+One line per entry: `- date · what — why: reason (from where)`.
+An owner decision that relays your words reads `- date · intent — owner's words: "…" — examples, not rules: … — why: …`: your words kept verbatim, the intent in one sentence, and what you named only as an example.
+
+## Owner decisions
+- 2026-12-26 · 支付通道只使用 Waffo（pancake.waffo.ai），全站与代码严禁 Stripe；维持 $9.9 单份和 $19.9 五份打包的一次性买断，不做订阅；默认 28 U.S.C. § 1746，Notary Jurat 可选，避开 I-864/H-1B/EB-1A。 — owner's words: "本站支付通道确定使用 Waffo（pancake.waffo.ai），严禁使用 Stripe Checkout。后续 PRD、结账接口、订单表、定价页以及全部法律页（/privacy/、/terms/、/refund/、/cookies/）均须统一写 Waffo，不要出现任何 Stripe 字样。维持既定一次性买断定价不变：单份无水印 PDF + 可编辑 DOCX $9.9；全套 5 份家庭/证人信件打包 $19.9；严禁改成订阅制。" — why: 站长明确更正并要求直接并入当前调研和 PRD，不重启规划。 (from dijiang:turn_0a5bf878280042d7b1a8)
+
+## Never do
+_(none yet)_
+
+## Product decisions
+_(none yet)_
+
+## Open issues
+_(none yet)_
+
+## Lessons
+- 2026-12-26 · 布局套件中双栏工具必须把 data-split 放在 .ss-tool-body 上，字段必须用 div.ss-field 包裹并列的 label.ss-field-label 和控件。 — why: 首页实测把 data-split 放在 .ss-tool 上导致左右分栏失效；用 label.ss-field 包住 textarea 会把字段排成挤压横向行，把移动端主按钮推出首屏。 (from run_c82b6c2e-747-design)

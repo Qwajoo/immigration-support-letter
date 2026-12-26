@@ -1,0 +1,41 @@
+{
+  "title": "Terms of Use — Immigration Support Letter",
+  "description": "Terms for using Immigration Support Letter's drafting utility, reviewing declarations and licensing purchased clean exports.",
+  "h1": "Terms of Use",
+  "heroText": "By using Immigration Support Letter you agree to these terms. This tool is a document drafting and formatting utility, not a law firm, and does not provide legal advice.",
+  "ctas": [
+    {
+      "label": "Read the pricing options",
+      "href": "/pricing/",
+      "primary": true
+    }
+  ],
+  "sections": [
+    {
+      "id": "service-and-independence",
+      "title": "A formatting utility, not legal representation",
+      "body": "Immigration Support Letter is independent and is not affiliated with, endorsed by or sponsored by USCIS or any government agency. It turns facts you supply into structured letter drafts for family, character reference, bona fide marriage and Form I-751 scenarios, along with other supported letter types. Nothing on the site creates an attorney-client relationship or guarantees acceptance, processing speed or a favourable immigration decision."
+    },
+    {
+      "id": "your-responsibility",
+      "title": "Your responsibility for the content",
+      "body": "You are responsible for checking every name, date, fact and declaration before signing. If a letter contains language under penalty of perjury, the signer must read it and confirm that its statements are truthful; the tool cannot verify your account. Replace general praise with true specific examples from personal knowledge. You are also responsible for confirming current filing instructions, whether notarisation is appropriate and whether a request meets applicable expedite criteria. Do not use the service to fabricate evidence or make false statements."
+    },
+    {
+      "id": "licence-and-payments",
+      "title": "Purchases and permitted use",
+      "body": "Prices and export access are listed on the [pricing page](/pricing/). After verified payment, you receive a non-exclusive licence to download and use the clean files covered by your purchase for the intended immigration matter, including editing the DOCX file for accuracy. You may not resell access to the generator, misuse another person's payment method or represent generated drafts as legal advice. Refund eligibility is governed by our [refund policy](/refund/)."
+    },
+    {
+      "id": "liability-and-changes",
+      "title": "Liability and changes",
+      "body": "We aim to keep formatting functions available and reproducible, but cannot warrant uninterrupted access or that a draft meets an officer's expectations. To the extent permitted by law, liability for losses arising from use of the service is limited to the amount you paid for the relevant purchase, except where liability cannot legally be limited. We may update these terms by posting a revised version on this page."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Terms of Use",
+    "url": "https://immigrationsupportletter.com/terms/"
+  }
+}

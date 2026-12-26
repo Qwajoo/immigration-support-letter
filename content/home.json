@@ -1,0 +1,308 @@
+{
+  "title": "Immigration Support Letter — Free Preview & Clean Export",
+  "description": "Build an immigration support letter step by step. Check the full formatted draft with a free watermark preview, then export clean PDF and editable DOCX.",
+  "h1": "Immigration Support Letter Builder",
+  "heroText": "Turn what you personally know into a formal English immigration support letter without assembling a template by hand. Answer guided questions about your relationship and firsthand experiences, then inspect the assembled pages before deciding whether to download. No outcome is promised, and no details are invented for you. This tool is a document drafting and formatting utility, not a law firm, and does not provide legal advice.",
+  "ctas": [
+    {
+      "label": "Start my letter",
+      "href": "/",
+      "primary": true
+    },
+    {
+      "label": "See one-time export options",
+      "href": "/pricing/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "letter-parts",
+      "title": "Parts of a strong letter",
+      "body": "A credible letter follows a predictable order, so an officer or reviewer can identify the writer, the case, and the basis for each statement quickly.",
+      "items": [
+        {
+          "title": "Date, addressee and subject",
+          "body": "Open with the signing date, a formal USCIS or immigration-case addressee, and a Re: line naming the applicant and the matter the letter addresses."
+        },
+        {
+          "title": "Applicant and case identifiers",
+          "body": "Give the applicant's full name and A-Number where one has been assigned. Include the receipt number only when the case already has an official USCIS receipt."
+        },
+        {
+          "title": "Writer's status and capacity",
+          "body": "State your full name, address, legal status in the United States when applicable, occupation, and the capacity in which you know the applicant or couple."
+        },
+        {
+          "title": "Relationship timeline",
+          "body": "Explain how and when you met, how often you see or speak with the people involved, and the setting in which your relationship developed."
+        },
+        {
+          "title": "Specific examples and personal knowledge",
+          "body": "Ground the letter in specific examples you witnessed yourself, with approximate dates, places and actions. Distinguish direct personal knowledge from things someone merely told you."
+        },
+        {
+          "title": "Truth declaration",
+          "body": "Use an unsworn statement made under penalty of perjury when appropriate. [28 U.S.C. § 1746](https://www.law.cornell.edu/uscode/text/28/1746) gives distinct wording for declarations executed inside versus outside the United States."
+        },
+        {
+          "title": "Signature and notary jurat",
+          "body": "Leave space for a handwritten signature and printed name. A notary jurat is an optional notarized route for some affidavits, not a blanket requirement for every support letter."
+        }
+      ]
+    },
+    {
+      "id": "choose-letter-scenario",
+      "title": "Who writes and why",
+      "body": "Choose the situation that matches what the writer actually observed. The prompts and emphasis should follow the purpose of the statement rather than forcing every witness into one script.",
+      "items": [
+        {
+          "title": "Family member support",
+          "body": "A parent, sibling, adult child or other relative can describe family ties, shared history, caregiving and the role the applicant plays within the family."
+        },
+        {
+          "title": "Friend character reference",
+          "body": "A long-standing friend or neighbor provides a character reference grounded in conduct they have seen, such as reliability, honesty, responsibility and community involvement."
+        },
+        {
+          "title": "Bona fide marriage affidavit",
+          "body": "Someone who knows a couple personally can write a bona fide marriage affidavit describing courtship, shared household life, milestones and interactions witnessed firsthand."
+        },
+        {
+          "title": "Form I-751 statement support",
+          "body": "Witness statements or a cover letter can organize marriage history and an exhibit list around Form I-751. Check the current edition, filing window and instructions on the official [USCIS Form I-751 page](https://www.uscis.gov/i-751)."
+        },
+        {
+          "title": "Employer or community voice",
+          "body": "An employer, supervisor, faith leader or community organizer can describe duties, workplace conduct, public contributions and reputation from a professional or civic relationship."
+        },
+        {
+          "title": "USCIS expedite request support",
+          "body": "A supporting statement may document urgency for a pending case, which is identified by its receipt number. USCIS applies [expedite criteria](https://www.uscis.gov/forms/filing-guidance/how-to-make-an-expedite-request) case by case and retains sole discretion over each decision."
+        }
+      ]
+    },
+    {
+      "id": "specific-examples",
+      "title": "Turn memories into evidence",
+      "body": "Reviewers cannot verify an adjective on its own. The builder turns your answers into narrative paragraphs, but the quality of those paragraphs starts with concrete observations you can stand behind.",
+      "steps": [
+        {
+          "title": "Replace praise with an incident",
+          "body": "Instead of writing only that someone is kind, describe the winter evening you saw them drive an elderly neighbor to a medical appointment and stay to interpret."
+        },
+        {
+          "title": "Anchor the memory in time and place",
+          "body": "Add the month, year, city or setting you remember. An approximate date presented honestly is more useful than a suspiciously precise date you cannot verify."
+        },
+        {
+          "title": "Show what you observed yourself",
+          "body": "Write what you saw, heard or did. If you learned a detail from the couple rather than witnessing it, attribute that conversation plainly instead of presenting it as firsthand."
+        },
+        {
+          "title": "Keep each witness's viewpoint distinct",
+          "body": "A sibling may know holiday gatherings and family routines, while a coworker knows work habits. Do not recycle one writer's memories into another person's letter."
+        }
+      ]
+    },
+    {
+      "id": "sample-and-preview",
+      "title": "Inspect a complete sample layout",
+      "body": "Every section can be completed and inspected free as a full watermarked preview, with no account required. The sample below is fictional and shows the level of concrete detail a paragraph can carry.",
+      "items": [
+        {
+          "title": "Fictional sample sentence",
+          "body": "“In June 2022, I helped Daniel and Priya move into their apartment on Alder Street, and I have shared dinner with them there most months since.”"
+        },
+        {
+          "title": "What the full preview shows",
+          "body": "You see the entire letter from address block to closing declaration, including body paragraphs and signature spacing. A visible watermark marks the complimentary preview rather than hiding half the text."
+        },
+        {
+          "title": "Page-by-page checks",
+          "body": "Review US Letter page breaks so a heading or signature line is not stranded awkwardly. Check spelling, consistent dates, paragraph sequence and whether any bracketed placeholder remains unanswered."
+        },
+        {
+          "title": "Draft locally in your browser",
+          "body": "Letter text and draft answers stay in your browser while you compose and render the pages. The drafting tool does not upload the body of your letter to an AI service. See the [privacy policy](/privacy/) for data handling details."
+        }
+      ]
+    },
+    {
+      "id": "filing-and-evidence",
+      "title": "How letters fit the filing",
+      "body": "A personal statement works as supporting material, not as a replacement for the underlying form, identity records or objective evidence required by the benefit you are pursuing.",
+      "items": [
+        {
+          "title": "Follow the governing instructions",
+          "body": "The official instructions for the application or petition, plus any USCIS Request for Evidence, determine where a statement belongs and how the package is submitted."
+        },
+        {
+          "title": "Reconcile dates across documents",
+          "body": "Compare the dates in the letter with forms, leases, travel records and prior filings. If memories differ, explain the difference honestly rather than silently altering history."
+        },
+        {
+          "title": "Make sure the writer understands",
+          "body": "A writer should sign only an English text they have read and can affirm as accurate. If English is not comfortable, get human help reviewing the meaning before signing."
+        },
+        {
+          "title": "Label supporting material clearly",
+          "body": "Keep each signed statement together with its date and writer details. When a cover letter lists exhibits, use labels that let a reader locate the referenced statement easily."
+        }
+      ]
+    },
+    {
+      "id": "export-and-pricing",
+      "title": "Export clean files once",
+      "body": "After checking the preview, unlock clean downloads with a one-time payment. Neither option is a subscription, nothing renews automatically, and no free trial unlocks clean exports.",
+      "items": [
+        {
+          "title": "Single Letter — $9.90",
+          "body": "One-time payment for 1 export credit and 1 unlocked letter draft. Includes a watermark-free, print-ready PDF and an editable Word (.docx) file for final text adjustments."
+        },
+        {
+          "title": "5-Letter Pack — $19.90",
+          "body": "One-time payment for 5 export credits that unlock 5 different letter drafts. Each unlocked draft downloads as PDF and DOCX; unused credits never expire and can accumulate."
+        },
+        {
+          "title": "Re-downloads and checkout",
+          "body": "Re-exporting the same unlocked draft does not spend another credit. Hosted card checkout is verified on the server before clean downloads open; applicable tax is stated at checkout."
+        },
+        {
+          "title": "Refunds and order help",
+          "body": "Refunds cover an unfixable export fault or a duplicate charge reported within 14 days. Read the [refund policy](/refund/), compare [full pricing details](/pricing/), or use the [contact form](/contact/) for order support."
+        }
+      ]
+    },
+    {
+      "id": "independent-and-honest",
+      "title": "Independent and plain about limits",
+      "body": "Immigration Support Letter is an independent site run by its owner. It is not affiliated with, sponsored by or endorsed by USCIS, the Department of Homeland Security or any law firm.",
+      "items": [
+        {
+          "title": "No eligibility decision",
+          "body": "The tool cannot tell you which immigration category fits your circumstances, whether a waiver is available, or how a particular officer will weigh your evidence."
+        },
+        {
+          "title": "No approval promise",
+          "body": "Formatting and specific testimony can make a statement clearer, but neither this tool nor any writer can guarantee a green card, visa, expedite decision or other case outcome."
+        },
+        {
+          "title": "Clear terms of use",
+          "body": "By using the service you remain responsible for the truth of the facts you enter and for checking the final document. Review the [terms of use](/terms/) before exporting."
+        }
+      ]
+    },
+    {
+      "id": "start-your-letter",
+      "title": "Draft your letter now",
+      "body": "Return to the builder above and answer your first prompt to begin."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Is there an official USCIS page limit for a support letter?",
+      "answer": "USCIS does not set one universal page limit for a personal support letter. A practical target is often one to two focused pages per writer: enough room for identity, relationship history and concrete examples without repeating general praise. Follow any page limit stated in form-specific instructions or a Request for Evidence."
+    },
+    {
+      "question": "Can the applicant pay for a letter that a witness writes?",
+      "answer": "Yes. A witness can complete and review the draft first, and the applicant can then complete the one-time checkout. Keep the payment confirmation and access to the order email, because paid credits, unlocked drafts and order recovery are associated with that purchase record rather than with a witness's identity."
+    },
+    {
+      "question": "Should several witnesses submit matching letters?",
+      "answer": "No. Two truthful witnesses rarely remember the same occasions in identical words. Each person should answer from their own relationship and direct observations, even when both describe the same event. Independent wording and different details make it easier to see what each witness uniquely contributes."
+    },
+    {
+      "question": "How is a signed letter delivered to USCIS?",
+      "answer": "Delivery depends on the underlying filing. A paper petition is mailed to the filing address specified in its instructions, while an eligible online filing uses the official upload process. Include the letter with the package or upload category indicated for the petition, and keep a complete copy of the signed version for your records."
+    },
+    {
+      "question": "What should I leave out when I am unsure of a detail?",
+      "answer": "Do not guess a date, address, legal status or conversation just to fill a blank. Check messages, calendars or records first. If the detail is genuinely not within your memory, omit it or state accurately how and when you learned it; a narrow truthful statement is stronger than a fabricated certainty."
+    },
+    {
+      "question": "Does a marriage affidavit replace joint leases or bank records?",
+      "answer": "A witness affidavit supplements documentary evidence; it does not replace primary records. The [USCIS Policy Manual](https://www.uscis.gov/policy-manual/volume-6-part-i-chapter-3) lists examples such as joint property ownership, a joint lease, commingled finances and birth certificates of children, alongside other evidence of a bona fide marriage."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "@id": "https://immigrationsupportletter.com/#software",
+        "name": "Immigration Support Letter",
+        "url": "https://immigrationsupportletter.com/",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web browser",
+        "description": "A browser-based drafting and formatting utility that turns witness facts into a formal English immigration letter with a free full watermarked preview and paid PDF and editable DOCX export.",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Immigration Support Letter",
+          "url": "https://immigrationsupportletter.com/"
+        },
+        "offers": {
+          "@type": "AggregateOffer",
+          "priceCurrency": "USD",
+          "lowPrice": "9.90",
+          "highPrice": "19.90",
+          "offerCount": "2"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://immigrationsupportletter.com/#faq",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Is there an official USCIS page limit for a support letter?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "USCIS does not set one universal page limit for a personal support letter. A practical target is often one to two focused pages per writer: enough room for identity, relationship history and concrete examples without repeating general praise. Follow any page limit stated in form-specific instructions or a Request for Evidence."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can the applicant pay for a letter that a witness writes?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. A witness can complete and review the draft first, and the applicant can then complete the one-time checkout. Keep the payment confirmation and access to the order email, because paid credits, unlocked drafts and order recovery are associated with that purchase record rather than with a witness's identity."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Should several witnesses submit matching letters?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Two truthful witnesses rarely remember the same occasions in identical words. Each person should answer from their own relationship and direct observations, even when both describe the same event. Independent wording and different details make it easier to see what each witness uniquely contributes."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How is a signed letter delivered to USCIS?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Delivery depends on the underlying filing. A paper petition is mailed to the filing address specified in its instructions, while an eligible online filing uses the official upload process. Include the letter with the package or upload category indicated for the petition, and keep a complete copy of the signed version for your records."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What should I leave out when I am unsure of a detail?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Do not guess a date, address, legal status or conversation just to fill a blank. Check messages, calendars or records first. If the detail is genuinely not within your memory, omit it or state accurately how and when you learned it; a narrow truthful statement is stronger than a fabricated certainty."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does a marriage affidavit replace joint leases or bank records?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "A witness affidavit supplements documentary evidence; it does not replace primary records. The USCIS Policy Manual lists examples such as joint property ownership, a joint lease, commingled finances and birth certificates of children, alongside other evidence of a bona fide marriage."
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

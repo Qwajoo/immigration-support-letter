@@ -1,0 +1,31 @@
+{
+  "title": "Cookie Policy — Immigration Support Letter",
+  "description": "How Immigration Support Letter uses necessary browser storage, checkout cookies and browser controls.",
+  "h1": "Cookie Policy",
+  "heroText": "This page explains the role of cookies and similar browser storage when you use Immigration Support Letter. Browser settings give you control over cookies on your device.",
+  "ctas": [
+    {
+      "label": "Read the privacy policy",
+      "href": "/privacy/",
+      "primary": true
+    }
+  ],
+  "sections": [
+    {
+      "id": "cookie-types",
+      "title": "How browser storage is used",
+      "body": "Cookies are small pieces of data that a site or payment provider stores in your browser. Strictly necessary storage can support security, checkout continuity and basic page functions. When you enter hosted checkout, the payment provider may also set cookies needed to process the transaction and prevent fraud; those cookies are governed by the provider's own policies."
+    },
+    {
+      "id": "managing-cookies",
+      "title": "Managing cookies in your browser",
+      "body": "Most browsers let you block, delete or restrict cookies in privacy settings. Blocking strictly necessary cookies or site storage can interrupt checkout or prevent an order confirmation from being recognised in your session. You can also clear existing cookies for this domain at any time; doing so does not delete purchase records held on the server. For details on personal data in our records, see the [privacy policy](/privacy/)."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Cookie Policy",
+    "url": "https://immigrationsupportletter.com/cookies/"
+  }
+}

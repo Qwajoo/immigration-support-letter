@@ -1,0 +1,16 @@
+{
+  "name": "Immigration Support Letter",
+  "short_name": "Immigration Support Lett",
+  "description": "Build a formal immigration support letter, affidavit or I-751 statement step by step. Preview the full watermarked letter free, then export clean PDF and DOCX.",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#eef3f6",
+  "theme_color": "#eef3f6",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "type": "image/svg+xml",
+      "sizes": "any"
+    }
+  ]
+}

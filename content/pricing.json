@@ -1,0 +1,244 @@
+{
+  "title": "Immigration Letter Generator Pricing — Immigration Support Letter",
+  "description": "Immigration letter generator pricing for one-time clean PDF and editable DOCX exports, with free watermarked preview and no subscription.",
+  "h1": "Immigration Letter Generator Pricing",
+  "heroText": "Immigration Support Letter is for applicants and witnesses who want to check the full layout before paying for clean files. Draft and preview on the [immigration support letter builder](/), then buy only the export access you need.",
+  "ctas": [
+    {
+      "label": "Try Free Preview",
+      "href": "/",
+      "primary": false
+    },
+    {
+      "label": "Get Single Letter",
+      "href": "/pricing/",
+      "primary": true,
+      "action": "checkout",
+      "product": "single-letter",
+      "provider": "stripe"
+    },
+    {
+      "label": "Get 5-Letter Pack",
+      "href": "/pricing/",
+      "primary": false,
+      "action": "checkout",
+      "product": "five-letter-pack",
+      "provider": "stripe"
+    }
+  ],
+  "sections": [
+    {
+      "id": "plans",
+      "title": "Plans",
+      "body": "Paid options are one-time purchases for clean exports after the server verifies payment.",
+      "items": [
+        {
+          "title": "Free Preview — for checking your draft first",
+          "body": "$0. Complete the letter and inspect the full live preview with a watermark before deciding whether to export."
+        },
+        {
+          "title": "Single Letter — for one writer's letter",
+          "body": "$9.90 once. 1 export credit and 1 unlocked letter, with clean PDF and editable DOCX export and no watermark."
+        },
+        {
+          "title": "5-Letter Pack — for a family or witness set",
+          "body": "$19.90 once. 5 export credits and 5 unlocked letters, with clean PDF and editable DOCX export and no watermark. Best value for several letters."
+        }
+      ]
+    },
+    {
+      "id": "comparison",
+      "title": "Compare the options",
+      "body": "The difference is how many letters you can unlock and export cleanly.",
+      "table": {
+        "caption": "Plan differences",
+        "columns": [
+          "Feature",
+          "Free Preview",
+          "Single Letter",
+          "5-Letter Pack"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Clean file access",
+              "Watermarked preview only",
+              "Unlocked clean export",
+              "Unlocked clean exports"
+            ],
+            "status": "working",
+            "recordKey": "clean-file-access"
+          },
+          {
+            "cells": [
+              "Export credits",
+              "0",
+              "1",
+              "5"
+            ],
+            "status": "working",
+            "recordKey": "export-credits"
+          },
+          {
+            "cells": [
+              "Unlocked letters",
+              "0",
+              "1",
+              "5"
+            ],
+            "status": "working",
+            "recordKey": "unlocked-letters"
+          },
+          {
+            "cells": [
+              "Clean PDF without watermark",
+              "No",
+              "Included",
+              "Included"
+            ],
+            "status": "working",
+            "recordKey": "clean-pdf"
+          },
+          {
+            "cells": [
+              "Editable DOCX without watermark",
+              "No",
+              "Included",
+              "Included"
+            ],
+            "status": "working",
+            "recordKey": "editable-docx"
+          },
+          {
+            "cells": [
+              "Letter scenarios",
+              "All supported scenarios",
+              "Family, bona fide marriage, Form I-751, character or employer",
+              "Same scenarios across multiple letters"
+            ],
+            "status": "working",
+            "recordKey": "scenarios"
+          }
+        ],
+        "lastCheckedAt": "2026-12-27"
+      }
+    },
+    {
+      "id": "trust",
+      "title": "Before you pay",
+      "body": "Secure checkout · No recurring billing · Verified payment before clean downloads."
+    },
+    {
+      "id": "faq",
+      "title": "Billing questions",
+      "body": "Terms for payment, refunds and download access."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Is this a subscription, and do I need to cancel?",
+      "answer": "No. Both paid options are one-time purchases with no automatic renewal. There is no recurring plan to cancel; your unlocked export access does not turn into a monthly charge. See the [site terms](/terms/) for the licence that comes with a purchase."
+    },
+    {
+      "question": "Can I get a refund?",
+      "answer": "Refund eligibility depends on the issue and whether clean files were delivered. Technical export failures that support cannot resolve and duplicate charges are covered under the [refund policy](/refund/), which also explains how to submit a request."
+    },
+    {
+      "question": "What if my payment succeeded but clean download is still locked?",
+      "answer": "Contact us through the [contact form](/contact/) with your order reference, purchase date and plan name. Describe what the checkout page showed, but do not send your full card number or immigration file. We can check payment verification and entitlement."
+    },
+    {
+      "question": "Does checkout expose my card details to the letter builder?",
+      "answer": "Payment details are handled by the payment provider during checkout. The site receives the order and payment-verification information needed to unlock exports, not your full card number. The [privacy policy](/privacy/) explains how order and contact data are used."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://immigrationsupportletter.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Pricing",
+            "item": "https://immigrationsupportletter.com/pricing/"
+          }
+        ]
+      },
+      {
+        "@type": "SoftwareApplication",
+        "name": "Immigration Support Letter",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web browser",
+        "url": "https://immigrationsupportletter.com/",
+        "offers": [
+          {
+            "@type": "Offer",
+            "name": "Free Preview",
+            "price": "0",
+            "priceCurrency": "USD",
+            "url": "https://immigrationsupportletter.com/pricing/"
+          },
+          {
+            "@type": "Offer",
+            "name": "Single Letter",
+            "price": "9.90",
+            "priceCurrency": "USD",
+            "url": "https://immigrationsupportletter.com/pricing/"
+          },
+          {
+            "@type": "Offer",
+            "name": "5-Letter Pack",
+            "price": "19.90",
+            "priceCurrency": "USD",
+            "url": "https://immigrationsupportletter.com/pricing/"
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Is this a subscription, and do I need to cancel?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Both paid options are one-time purchases with no automatic renewal. There is no recurring plan to cancel."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I get a refund?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Technical export failures that support cannot resolve and duplicate charges are covered under the refund policy, which explains eligibility and how to submit a request."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What if my payment succeeded but clean download is still locked?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Contact us through the contact form with your order reference, purchase date, plan name and what the checkout page showed, without sending your full card number or immigration file."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does checkout expose my card details to the letter builder?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Payment details are handled by the payment provider during checkout. The site receives the order and payment-verification information needed to unlock exports, not your full card number."
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

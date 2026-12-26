@@ -1,0 +1,46 @@
+{
+  "title": "Refund Policy — Immigration Support Letter",
+  "description": "When Immigration Support Letter refunds one-time purchases, what to include in a request and how refunds are returned.",
+  "h1": "Refund Policy",
+  "heroText": "Immigration Support Letter sells one-time digital export purchases rather than subscriptions. This policy states when a refund is available and how to request one; statutory consumer rights that apply where you live remain unaffected.",
+  "ctas": [
+    {
+      "label": "Request a refund",
+      "href": "/contact/",
+      "primary": true
+    }
+  ],
+  "sections": [
+    {
+      "id": "eligible-issues",
+      "title": "When a refund is available",
+      "body": "Contact us within 14 calendar days of the charge if either situation below applies.",
+      "items": [
+        {
+          "title": "Technical failure to deliver clean files",
+          "body": "You paid, but a fault on the site prevented you from downloading usable clean PDF or DOCX files and the problem could not be resolved after we reviewed the details with you."
+        },
+        {
+          "title": "Duplicate or unauthorised charge",
+          "body": "You were charged twice for the same order, or you can show that the charge was made without your authorisation. A duplicate payment is refunded once we verify the matching transaction records."
+        }
+      ]
+    },
+    {
+      "id": "not-covered",
+      "title": "What is not refundable",
+      "body": "Because clean files are digital deliverables, a completed download that works as described is not refundable merely because you changed your mind or no longer need to file. We also do not refund based on a USCIS decision, a processing delay, or a request that falls outside what a witness letter can address. Before downloading, use the watermarked preview to check your text and layout; nothing here limits mandatory consumer rights."
+    },
+    {
+      "id": "how-to-request",
+      "title": "How to request and receive a refund",
+      "body": "Send a request through our [contact form](/contact/) with your order reference, purchase date, plan name and a clear description of the problem. Include screenshots of any error message with personal case identifiers removed, and never include your full card number. Approved refunds are returned to the original payment method rather than paid to a different account; the time for the credit to appear depends on the payment provider and your bank."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Refund Policy",
+    "url": "https://immigrationsupportletter.com/refund/"
+  }
+}

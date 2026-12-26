@@ -1,0 +1,45 @@
+{
+  "title": "Contact — Immigration Support Letter",
+  "description": "Contact Immigration Support Letter about a letter draft, a payment or download problem, a refund request or a privacy request.",
+  "h1": "Contact Immigration Support Letter",
+  "heroText": "Use the message form on this page to reach the owner of Immigration Support Letter. Choose the subject that fits your message and include the details below so it can be acted on without unnecessary back-and-forth.",
+  "ctas": [
+    {
+      "label": "Return to the letter builder",
+      "href": "/",
+      "primary": true
+    }
+  ],
+  "sections": [
+    {
+      "id": "what-to-write",
+      "title": "What to include",
+      "body": "Send one message per issue and give enough context to reproduce or locate it.",
+      "items": [
+        {
+          "title": "A draft or export looks wrong",
+          "body": "Name the letter scenario and the section involved, describe the input you entered and the wording or layout you expected. Remove A-Numbers, receipt numbers and other sensitive identifiers from screenshots or quoted text."
+        },
+        {
+          "title": "Payment, download or refund question",
+          "body": "Include your order reference, purchase date, plan name and what happened after checkout. For a refund request, state the problem and whether clean files could be downloaded. Never send your full card number."
+        },
+        {
+          "title": "Privacy or deletion request",
+          "body": "Tell us what data you want to access, correct or delete and roughly when you used the site or sent a message. We may need to verify that the request concerns you."
+        }
+      ]
+    },
+    {
+      "id": "limits-and-replies",
+      "title": "What we cannot help with",
+      "body": "We cannot give legal advice, decide which letter scenario or evidence fits a case, assess eligibility for a filing or tell you how USCIS will decide. For case strategy, deadlines or a request for evidence, consult a licensed immigration attorney. Replies to form messages are handled by the site owner as messages are reviewed; the form does not create an attorney-client relationship."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Contact — Immigration Support Letter",
+    "url": "https://immigrationsupportletter.com/contact/"
+  }
+}
