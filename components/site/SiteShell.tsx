@@ -1,5 +1,4 @@
 import { SiteEvents } from "@/components/SiteEvents";
-import { AnalyticsTags } from "@/components/AnalyticsTags";
 import { SiteFooter, SiteHeader } from "./SiteChrome";
 import { siteConfig } from "@/lib/site-config";
 
@@ -13,7 +12,6 @@ export function SiteShell({ currentPath, children }: { currentPath?: string; chi
       <main id="main">{children}</main>
       <SiteFooter config={siteConfig} />
       <SiteEvents />
-      <AnalyticsTags />
     </div>
   );
 }

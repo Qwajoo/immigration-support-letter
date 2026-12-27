@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect } from "react";
-import { isPreviewDeployment, siteConfig } from "@/lib/site-config";
+import siteConfigJson from "@/lib/site-config.json";
 
-type Tags = {
+type AnalyticsTagsConfig = {
   ga4?: string;
   clarity?: string;
   cloudflare?: string;
@@ -11,74 +11,80 @@ type Tags = {
   plausible?: { src?: string; domain?: string } | null;
 };
 
+declare global {
+  interface Window {
+    dataLayer?: unknown[];
+    gtag?: (...args: unknown[]) => void;
+    clarity?: ((...args: unknown[]) => void) & { q?: unknown[] };
+  }
+}
+
 export function AnalyticsTags() {
   useEffect(() => {
-    if (isPreviewDeployment()) return;
-    const tags = (siteConfig as { analyticsTags?: Tags }).analyticsTags;
+    if (process.env.NEXT_PUBLIC_BUILD_ENV !== "production") return;
+    const tags = (siteConfigJson as { analyticsTags?: AnalyticsTagsConfig }).analyticsTags;
     if (!tags) return;
-    const w = window as unknown as Record<string, unknown> & { dataLayer?: unknown[] };
-    const loaded = new Set<string>();
-    const addScript = (src: string, attrs: Record<string, string>) => {
-      if (!src || loaded.has(src)) return;
-      loaded.add(src);
-      const s = document.createElement("script");
-      s.src = src;
-      s.async = true;
-      for (const [k, v] of Object.entries(attrs)) s.setAttribute(k, v);
-      document.head.appendChild(s);
+
+    const existing = new Set(
+      Array.from(document.querySelectorAll<HTMLScriptElement>("script[src]")).map((s) => s.src),
+    );
+    const appended = new Set<string>();
+
+    const addScript = (src: string, attrs: Record<string, string> = {}) => {
+      if (!src || appended.has(src)) return;
+      const probe = document.createElement("script");
+      probe.src = src;
+      if (existing.has(probe.src)) return;
+      appended.add(src);
+      existing.add(probe.src);
+      probe.async = true;
+      for (const [key, value] of Object.entries(attrs)) probe.setAttribute(key, value);
+      document.head.appendChild(probe);
     };
 
-    if (tags.gtm && typeof tags.gtm === "string") {
-      w.dataLayer = w.dataLayer || [];
-      w.dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js" });
-      addScript("https://www.googletagmanager.com/gtm.js?id=" + encodeURIComponent(tags.gtm), {});
-    }
-    if (tags.ga4 && typeof tags.ga4 === "string") {
-      w.dataLayer = w.dataLayer || [];
-      if (typeof w.gtag !== "function") {
-        w.gtag = function () {
+    if (typeof tags.ga4 === "string" && tags.ga4) {
+      window.dataLayer = window.dataLayer || [];
+      if (typeof window.gtag !== "function") {
+        window.gtag = function () {
           // eslint-disable-next-line prefer-rest-params
-          (w.dataLayer as unknown[]).push(arguments);
+          window.dataLayer!.push(arguments);
         };
       }
-      addScript("https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(tags.ga4), {});
-      (w.gtag as (...args: unknown[]) => void)("js", new Date());
-      (w.gtag as (...args: unknown[]) => void)("config", tags.ga4);
+      window.gtag("js", new Date());
+      window.gtag("config", tags.ga4);
+      addScript(`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(tags.ga4)}`);
     }
-    if (tags.clarity && typeof tags.clarity === "string") {
-      if (typeof w.clarity !== "function") {
-        const q: unknown[] = [];
-        const fn = function () {
+
+    if (typeof tags.clarity === "string" && tags.clarity) {
+      if (typeof window.clarity !== "function") {
+        window.clarity = function () {
           // eslint-disable-next-line prefer-rest-params
-          q.push(arguments);
-        } as (...args: unknown[]) => void;
-        (fn as unknown as { q: unknown[] }).q = q;
-        w.clarity = fn;
+          (window.clarity!.q = window.clarity!.q || []).push(arguments);
+        } as Window["clarity"];
       }
-      addScript("https://www.clarity.ms/tag/" + encodeURIComponent(tags.clarity), {});
+      addScript(`https://www.clarity.ms/tag/${encodeURIComponent(tags.clarity)}`);
     }
-    if (tags.plausible && typeof tags.plausible.src === "string" && tags.plausible.src) {
-      if (typeof w.plausible !== "function") {
-        const fn = function () {
-          // eslint-disable-next-line prefer-rest-params
-          (fn as unknown as { q: unknown[] }).q.push(arguments);
-        } as (...args: unknown[]) => void;
-        (fn as unknown as { q: unknown[] }).q = [];
-        w.plausible = fn;
-      }
-      try {
-        const u = new URL(tags.plausible.src);
-        if (u.protocol === "https:" && tags.plausible.domain) {
-          addScript(tags.plausible.src, { "data-domain": tags.plausible.domain });
-        }
-      } catch {
-        // Invalid Plausible URL: skip.
-      }
+
+    if (typeof tags.gtm === "string" && tags.gtm) {
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js" });
+      addScript(`https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(tags.gtm)}`);
     }
-    if (tags.cloudflare && typeof tags.cloudflare === "string") {
+
+    if (typeof tags.cloudflare === "string" && tags.cloudflare) {
       addScript("https://static.cloudflareinsights.com/beacon.min.js", {
         "data-cf-beacon": JSON.stringify({ token: tags.cloudflare }),
       });
+    }
+
+    if (tags.plausible && typeof tags.plausible.src === "string" && tags.plausible.src) {
+      try {
+        if (new URL(tags.plausible.src).protocol === "https:") {
+          addScript(tags.plausible.src, tags.plausible.domain ? { "data-domain": tags.plausible.domain } : {});
+        }
+      } catch {
+        // Skip invalid Plausible script URLs.
+      }
     }
   }, []);
 
