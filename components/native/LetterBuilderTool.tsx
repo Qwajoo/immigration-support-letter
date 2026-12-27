@@ -243,7 +243,6 @@ export function LetterBuilderTool({ strings }: { strings: UiStrings }) {
           name={id}
           data-tool-input={id}
           value={String(input[fieldKey] ?? "")}
-          defaultValue={String(SAMPLE_INPUT[fieldKey] ?? "")}
           aria-invalid={Boolean(errors[id]) || undefined}
           aria-describedby={errors[id] ? `err-${id}` : undefined}
           onChange={(e) => updateField(fieldKey, e.target.value)}
@@ -270,7 +269,6 @@ export function LetterBuilderTool({ strings }: { strings: UiStrings }) {
           name={id}
           data-tool-input={id}
           value={String(input[fieldKey])}
-          defaultValue={String(SAMPLE_INPUT[fieldKey] ?? "")}
           placeholder={placeholder}
           aria-invalid={Boolean(errors[id]) || undefined}
           aria-describedby={errors[id] ? `err-${id}` : undefined}
@@ -281,7 +279,7 @@ export function LetterBuilderTool({ strings }: { strings: UiStrings }) {
     );
   };
 
-  const ready = Object.keys(validateLetterInput(input, fieldErrors)).length === 0;
+  void Object.keys(validateLetterInput(input, fieldErrors)).length;
 
   return (
     <section
@@ -329,7 +327,6 @@ export function LetterBuilderTool({ strings }: { strings: UiStrings }) {
                   data-tool-input="specific-facts"
                   rows={2}
                   value={input.specificFacts}
-                  defaultValue={SAMPLE_INPUT.specificFacts}
                   placeholder="Give dates, places and what you personally saw..."
                   aria-invalid={Boolean(errors["specific-facts"]) || undefined}
                   aria-describedby={errors["specific-facts"] ? "err-specific-facts" : "hint-specific-facts"}
@@ -356,7 +353,7 @@ export function LetterBuilderTool({ strings }: { strings: UiStrings }) {
               type="submit"
               className="ss-primary primary"
               data-jtbd-action
-              aria-disabled={!ready || undefined}
+              disabled={state === "working"}
             >
               {state === "working" ? L("primaryWorkingLabel", "Formatting your letter…") : L("primaryBuildLabel", "Build my letter preview")}
             </button>

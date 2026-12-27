@@ -52,6 +52,7 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
             </a>
           ))}
           <a href="/contact/" aria-current={path === "/contact/" ? "page" : undefined}>Contact</a>
+          <a href="/#tool">Build a letter</a>
         </nav>
       )}
     </header>

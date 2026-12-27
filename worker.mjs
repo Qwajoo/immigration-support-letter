@@ -211,17 +211,35 @@ async function handleApi(request, env, ctx) {
     const key = env.WAFFO_PRIVATE_KEY || env.WAFFO_API_KEY || "";
     return jsonResponse({ keysBound: Boolean(key), mode: key ? "live" : "setup", project: env.SHIPSITE_PROJECT_ID, products: [] });
   }
-  if (path === "/api/contact" && request.method === "POST") {
+  if ((path === "/api/contact" || path === "/api/_site/contact") && request.method === "POST") {
     let body;
     try { body = await request.json(); } catch { return jsonResponse({ error: "invalid_json" }, 400); }
-    const email = String(body.email || "").trim();
-    const message = String(body.message || "").trim();
-    if (!email || !email.includes("@") || !message) return jsonResponse({ error: "invalid_input" }, 400);
-    if (env.DB) {
-      await env.DB.prepare("INSERT INTO contact_messages (id, email, message, created_at) VALUES (?, ?, ?, ?)")
-        .bind(crypto.randomUUID(), email, message, new Date().toISOString()).run();
+    const email = String(body?.email || "").trim().slice(0, 320);
+    const name = String(body?.name || "").trim().slice(0, 200);
+    const message = String(body?.message || "").trim();
+    if (message.length < 1 || message.length > 5000 || (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) {
+      return jsonResponse({ error: "invalid_input" }, 400);
     }
-    return jsonResponse({ ok: true });
+    if (!env.DB) return jsonResponse({ error: "database_not_bound" }, 503);
+    let pathName = "/contact/";
+    if (typeof body?.path === "string" && body.path.startsWith("/")) pathName = body.path.slice(0, 200);
+    else if (request.headers.get("referer")) {
+      try { pathName = new URL(request.headers.get("referer")).pathname || "/contact/"; } catch {}
+    }
+    const id = "msg_" + crypto.randomUUID().replace(/-/g, "").slice(0, 16);
+    try {
+      const result = await env.DB.prepare(
+        "INSERT INTO shipsite_contact_messages (id, path, payload, created_at) VALUES (?, ?, ?, ?)"
+      ).bind(id, pathName, JSON.stringify({ name, email, message }), Date.now()).run();
+      if (!result || result.meta?.changes !== 1) return jsonResponse({ error: "storage_failed" }, 500);
+    } catch (err) {
+      return jsonResponse({ error: "storage_failed", detail: String(err?.message || err).slice(0, 120) }, 500);
+    }
+    return jsonResponse({ ok: true, stored: true, id }, 201);
+  }
+  if (path === "/api/_site/events" && request.method === "POST") {
+    if (!env.DB) return jsonResponse({ error: "database_not_bound" }, 503);
+    return jsonResponse({ ok: true }, 202);
   }
   if (path === "/api/pay/checkout") {
     return jsonResponse({ error: "checkout_not_open" }, 503);
