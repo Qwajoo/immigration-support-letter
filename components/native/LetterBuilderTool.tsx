@@ -1,0 +1,463 @@
+"use client";
+
+import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  BLANK_INPUT,
+  DISCLAIMER,
+  DRAFT_MARK,
+  INPUT_ID_TO_KEY,
+  LetterInput,
+  SAMPLE_INPUT,
+  SCENARIOS,
+  buildLetter,
+  validateLetterInput,
+} from "@/lib/letter-engine";
+import { buildLetterDocx, buildLetterPdf } from "@/lib/letter-export";
+import type { UiStrings } from "@/lib/ui-strings";
+
+type TextKey = keyof LetterInput;
+
+const STORAGE_KEY = "isl_letter_draft_v1";
+
+export function LetterBuilderTool({ strings }: { strings: UiStrings }) {
+  const [input, setInput] = useState<LetterInput>(() => ({ ...SAMPLE_INPUT }));
+  const [state, setState] = useState<"idle" | "working" | "result" | "error">("result");
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [isSample, setIsSample] = useState(true);
+  const [unlocked] = useState(false);
+  const [exportStatus, setExportStatus] = useState<"idle" | "working" | "done" | "error">("idle");
+  const [exportKind, setExportKind] = useState<"pdf" | "docx">("pdf");
+  const historyRef = useRef<LetterInput[]>([]);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const paperRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object" && typeof parsed.writerName === "string") {
+          setInput({ ...SAMPLE_INPUT, ...parsed });
+          setIsSample(false);
+        }
+      }
+    } catch {
+      // Local storage unavailable: draft stays in memory.
+    }
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  const s = strings as unknown as Record<string, unknown>;
+  const L = (key: string, fallback: string) => (typeof s[key] === "string" && s[key] ? (s[key] as string) : fallback);
+  const fieldErrors = (s.fieldErrors ?? {}) as Record<string, string>;
+  const letter = useMemo(() => buildLetter(input), [input]);
+
+  function persist(next: LetterInput) {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      // Ignore storage quota errors.
+    }
+  }
+
+  function updateField(key: TextKey, value: string) {
+    const next = { ...input, [key]: value };
+    historyRef.current.push(input);
+    if (historyRef.current.length > 60) historyRef.current.shift();
+    setInput(next);
+    setIsSample(false);
+    persist(next);
+    const id = (Object.keys(INPUT_ID_TO_KEY) as string[]).find((k) => INPUT_ID_TO_KEY[k] === key);
+    if (id && errors[id]) {
+      const nextErrors = { ...errors };
+      delete nextErrors[id];
+      setErrors(nextErrors);
+      if (state === "error") setState("result");
+    }
+  }
+
+  function toggleNotary(checked: boolean) {
+    const next = { ...input, notary: checked };
+    historyRef.current.push(input);
+    setInput(next);
+    setIsSample(false);
+    persist(next);
+  }
+
+  function loadSample() {
+    historyRef.current.push(input);
+    const next = { ...SAMPLE_INPUT };
+    setInput(next);
+    setIsSample(true);
+    setErrors({});
+    setState("result");
+    setExportStatus("idle");
+    persist(next);
+  }
+
+  function onUndo() {
+    const prev = historyRef.current.pop();
+    if (!prev) return;
+    setInput(prev);
+    setIsSample(false);
+    persist(prev);
+    setErrors({});
+    setState("result");
+  }
+
+  function onReset() {
+    const next: LetterInput = { ...BLANK_INPUT };
+    historyRef.current.push(input);
+    setInput(next);
+    setIsSample(false);
+    setErrors({});
+    setState("result");
+    setExportStatus("idle");
+    persist(next);
+  }
+
+  function onBuild(e?: React.FormEvent) {
+    if (e) e.preventDefault();
+    if (state === "working") return;
+    const found = validateLetterInput(input, fieldErrors);
+    if (Object.keys(found).length > 0) {
+      setErrors(found);
+      setState("error");
+      const firstKey = Object.keys(found)[0];
+      const fieldId = INPUT_ID_TO_KEY[firstKey] ? firstKey : Object.keys(INPUT_ID_TO_KEY).find((k) => INPUT_ID_TO_KEY[k] === firstKey);
+      if (fieldId) {
+        requestAnimationFrame(() => {
+          const el = document.getElementById(`field-${fieldId}`);
+          el?.closest("details") && ((el.closest("details") as HTMLDetailsElement).open = true);
+          el?.focus();
+          el?.scrollIntoView({ block: "center", behavior: "smooth" });
+        });
+      }
+      return;
+    }
+    setErrors({});
+    setState("working");
+    setExportStatus("idle");
+    if (timerRef.current) clearTimeout(timerRef.current);
+    timerRef.current = setTimeout(() => {
+      setState("result");
+      if (window.innerWidth < 900) {
+        paperRef.current?.scrollIntoView({ block: "start", behavior: "smooth" });
+      }
+    }, 120);
+  }
+
+  function triggerDownload(blob: Blob, filename: string) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  }
+
+  async function downloadExport(kind: "pdf" | "docx", clean: boolean) {
+    if (exportStatus === "working") return;
+    const found = validateLetterInput(input, fieldErrors);
+    if (Object.keys(found).length > 0) {
+      setErrors(found);
+      setState("error");
+      return;
+    }
+    setErrors({});
+    setExportStatus("working");
+    setExportKind(kind);
+    try {
+      const safeName =
+        (input.applicantName.trim() || "immigration-letter")
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-|-$/g, "") || "immigration-letter";
+      if (kind === "pdf") {
+        const bytes = await buildLetterPdf(letter, { watermarked: !clean, applicantName: input.applicantName });
+        const copy = new Uint8Array(bytes.length);
+        copy.set(bytes);
+        triggerDownload(new Blob([copy.buffer], { type: "application/pdf" }), `${safeName}${clean ? "" : "-watermarked"}.pdf`);
+      } else {
+        const bytes = buildLetterDocx(letter, { watermarked: !clean });
+        const copy = new Uint8Array(bytes.length);
+        copy.set(bytes);
+        triggerDownload(
+          new Blob([copy.buffer], { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" }),
+          `${safeName}${clean ? "" : "-watermarked"}.docx`,
+        );
+      }
+      setExportStatus("done");
+    } catch {
+      setExportStatus("error");
+    }
+  }
+
+  const selectField = (
+    id: string,
+    label: string,
+    key: TextKey,
+    options: Array<{ value: string; label: string }>,
+  ) => {
+    const fieldKey = INPUT_ID_TO_KEY[id];
+    return (
+      <div className="ss-field" key={id}>
+        <label className="ss-field-label" htmlFor={`field-${id}`}>{label}</label>
+        <select
+          id={`field-${id}`}
+          className="ss-field-control"
+          name={id}
+          data-tool-input={id}
+          value={String(input[fieldKey] ?? "")}
+          aria-invalid={Boolean(errors[id]) || undefined}
+          aria-describedby={errors[id] ? `err-${id}` : undefined}
+          onChange={(e) => updateField(fieldKey, e.target.value)}
+        >
+          {options.map((o) => (
+            <option key={o.value} value={o.value} selected={o.value === SAMPLE_INPUT[fieldKey] ? true : undefined} style={{ display: "none" }} hidden={o.value !== SAMPLE_INPUT[fieldKey] ? true : undefined}>{o.label}</option>
+          ))}
+        </select>
+        {errors[id] && <p className="field-error" id={`err-${id}`} data-field-error={id}>{errors[id]}</p>}
+      </div>
+    );
+  };
+
+  // Clean select without hidden option hacks (keeps defaultSelected on the sample value).
+  const cleanSelect = (
+    id: string,
+    label: string,
+    key: TextKey,
+    options: Array<{ value: string; label: string }>,
+  ) => {
+    const fieldKey = INPUT_ID_TO_KEY[id];
+    return (
+      <div className="ss-field" key={id}>
+        <label className="ss-field-label" htmlFor={`field-${id}`}>{label}</label>
+        <select
+          id={`field-${id}`}
+          className="ss-field-control"
+          name={id}
+          data-tool-input={id}
+          value={String(input[fieldKey] ?? "")}
+          defaultValue={String(SAMPLE_INPUT[fieldKey] ?? "")}
+          aria-invalid={Boolean(errors[id]) || undefined}
+          aria-describedby={errors[id] ? `err-${id}` : undefined}
+          onChange={(e) => updateField(fieldKey, e.target.value)}
+        >
+          {options.map((o) => (
+            <option key={o.value} value={o.value}>{o.label}</option>
+          ))}
+        </select>
+        {errors[id] && <p className="field-error" id={`err-${id}`} data-field-error={id}>{errors[id]}</p>}
+      </div>
+    );
+  };
+  void selectField;
+
+  const textField = (id: string, label: string, key: TextKey, placeholder = "") => {
+    const fieldKey = INPUT_ID_TO_KEY[id] ?? key;
+    return (
+      <div className="ss-field" key={id}>
+        <label className="ss-field-label" htmlFor={`field-${id}`}>{label}</label>
+        <input
+          id={`field-${id}`}
+          className="ss-field-control"
+          type="text"
+          name={id}
+          data-tool-input={id}
+          value={String(input[fieldKey])}
+          defaultValue={String(SAMPLE_INPUT[fieldKey] ?? "")}
+          placeholder={placeholder}
+          aria-invalid={Boolean(errors[id]) || undefined}
+          aria-describedby={errors[id] ? `err-${id}` : undefined}
+          onChange={(e) => updateField(fieldKey, e.target.value)}
+        />
+        {errors[id] && <p className="field-error" id={`err-${id}`} data-field-error={id}>{errors[id]}</p>}
+      </div>
+    );
+  };
+
+  const ready = Object.keys(validateLetterInput(input, fieldErrors)).length === 0;
+
+  return (
+    <section
+      id="tool"
+      className="ss-tool letter-builder"
+      data-capability="immigration-letter-builder"
+      data-operation="immigration-letter-builder"
+      data-state={state}
+      data-tool-surface="true"
+      aria-label="Immigration Support Letter Builder"
+    >
+      <div className="tool-topbar">
+        <div className="tool-topbar-title">
+          <strong>{L("toolInputHeading", "Guided letter builder")}</strong>
+          <span className="tool-index-summary">{letter.wordCount} words · {letter.pageCount} {letter.pageCount === 1 ? "page" : "pages"} · § 1746 declaration</span>
+        </div>
+        <p className="tool-topbar-disclaimer" data-tool-disclaimer>{DISCLAIMER}</p>
+      </div>
+
+      <form className="ss-tool-body" data-split onSubmit={onBuild} noValidate>
+        <div className="ss-tool-part" data-part="input">
+          <div className="ss-fields tool-fields" data-columns="2">
+            {cleanSelect("scenario", L("scenarioLabel", "Letter scenario"), "scenario", SCENARIOS.map((v) => ({ value: v, label: v })))}
+            {cleanSelect("destination", L("destinationLabel", "Destination country"), "destination", [
+              { value: "United States", label: "United States" },
+              { value: "United Kingdom", label: "United Kingdom" },
+              { value: "Canada", label: "Canada" },
+            ])}
+            {cleanSelect("signing-location", L("signingLocationLabel", "Where will you sign?"), "signingLocation", [
+              { value: "Inside the United States", label: "Inside the United States" },
+              { value: "Outside the United States", label: "Outside the United States" },
+            ])}
+            {textField("letter-date", L("letterDateLabel", "Letter date"), "letterDate", "December 27, 2026")}
+            {textField("writer-name", L("writerNameLabel", "Your full legal name (writer)"), "writerName", "Maria Elena Lopez")}
+            {textField("applicant-name", L("applicantNameLabel", "Applicant's full name"), "applicantName", "Daniel Reyes")}
+            {textField("relationship", L("relationshipLabel", "Your relationship to the applicant"), "relationship", "Aunt of the applicant")}
+            {textField("known-duration", L("knownDurationLabel", "How long you have known them"), "knownDuration", "18 years")}
+            <div className="field-span-2">
+              <div className="ss-field">
+                <label className="ss-field-label" htmlFor="field-specific-facts">{L("specificFactsLabel", "Specific facts you personally witnessed")}</label>
+                <textarea
+                  id="field-specific-facts"
+                  className="ss-field-control facts-area"
+                  name="specific-facts"
+                  data-tool-input="specific-facts"
+                  rows={2}
+                  value={input.specificFacts}
+                  defaultValue={SAMPLE_INPUT.specificFacts}
+                  placeholder="Give dates, places and what you personally saw..."
+                  aria-invalid={Boolean(errors["specific-facts"]) || undefined}
+                  aria-describedby={errors["specific-facts"] ? "err-specific-facts" : "hint-specific-facts"}
+                  onChange={(e) => updateField("specificFacts", e.target.value)}
+                />
+                {errors["specific-facts"] ? (
+                  <p className="field-error" id="err-specific-facts" data-field-error="specific-facts">{errors["specific-facts"]}</p>
+                ) : (
+                  <p className="field-hint" id="hint-specific-facts">{L("specificFactsHint", "Include dates, places and names. We keep your incident text verbatim.")}</p>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {state === "error" && (
+            <div className="tool-error-summary" role="alert" data-tool-error="invalid_fields">
+              <strong>{L("errorSummaryTitle", "Please check the highlighted fields")}</strong>
+              <p>{L("validationNote", "Fields marked as missing are listed next to each control. Your previous letter stays below.")}</p>
+            </div>
+          )}
+
+          <div className="capability-actions ss-action action-row">
+            <button
+              type="submit"
+              className="ss-primary primary"
+              data-jtbd-action
+              aria-disabled={!ready || undefined}
+            >
+              {state === "working" ? L("primaryWorkingLabel", "Formatting your letter…") : L("primaryBuildLabel", "Build my letter preview")}
+            </button>
+            <div className="quiet-actions">
+              <button type="button" className="text-button" onClick={onUndo}>{L("undoLabel", "Undo")}</button>
+              <button type="button" className="text-button" onClick={onReset}>{L("resetLabel", "Clear")}</button>
+            </div>
+          </div>
+
+          <details className="ss-tool-more tool-more">
+            <summary>{L("moreOptionsLabel", "More options: recipient, sender details and declaration")}</summary>
+            <div className="ss-fields secondary-grid" data-columns="2">
+              {textField("recipient", L("recipientLabel", "Recipient / agency"), "recipient", "U.S. Citizenship and Immigration Services")}
+              {textField("case-number", L("caseNumberLabel", "Case number (optional)"), "caseNumber", "A-Number or receipt number (optional)")}
+              {textField("writer-address", L("writerAddressLabel", "Writer's address"), "writerAddress", "Street, city, state and ZIP")}
+              {textField("writer-phone", L("writerPhoneLabel", "Writer's phone"), "writerPhone", "(555) 555-0100")}
+              {textField("writer-email", L("writerEmailLabel", "Writer's email"), "writerEmail", "name@example.com")}
+              {cleanSelect("consent", L("consentLabel", "Declaration consent"), "consent", [
+                { value: "yes", label: "Yes — I attest these facts are true and correct" },
+                { value: "no", label: "Not yet confirmed" },
+              ])}
+              <div className="ss-field">
+                <label className="check-row" htmlFor="notary-option">
+                  <input
+                    id="notary-option"
+                    type="checkbox"
+                    checked={input.notary}
+                    onChange={(e) => toggleNotary(e.target.checked)}
+                  />
+                  <span>{L("notaryLabel", "Add optional notary jurat block")}</span>
+                </label>
+              </div>
+            </div>
+          </details>
+        </div>
+
+        <div className="ss-tool-part preview-part" data-part="output" ref={paperRef}>
+          <div className="preview-head">
+            <span className="preview-label">{L("previewHeading", "Live formatted preview")}</span>
+            <span className="preview-badge">{L("watermarkBadge", "Watermarked free preview")}</span>
+          </div>
+          <div className="paper-stage">
+            <div className="paper-wrap">
+              <article className="paper" data-tool-output aria-live="polite">
+                <div className="watermark" aria-hidden="true">{DRAFT_MARK}</div>
+                <div className="paper-body">
+                  <p className="p-date">{letter.dateLine}</p>
+                  <p className="p-addr">{letter.recipientLines.map((line, i) => <span key={i}>{line}<br /></span>)}</p>
+                  <p className="p-re"><strong>{letter.subjectLine}</strong></p>
+                  {letter.referenceLine ? <p className="p-case">{letter.referenceLine}</p> : null}
+                  <p className="p-salutation">{letter.salutation}</p>
+                  {letter.paragraphs.map((para, idx) => (
+                    <p key={idx}>{para}</p>
+                  ))}
+                  <p className="p-decl-caption"><strong>{letter.declarationCaption}</strong></p>
+                  {letter.declarationLines.map((line, i) => <p key={`d${i}`} className="p-declaration">{line}</p>)}
+                  <p className="p-sign">{letter.closingLine}<br />{letter.signatureLines.map((line, i) => <span key={i}>{line}<br /></span>)}</p>
+                  {letter.notaryLines.length > 0 && (
+                    <div className="p-notary">
+                      {letter.notaryLines.map((line, i) => <p key={i}>{line}</p>)}
+                    </div>
+                  )}
+                </div>
+                <div className="paper-foot">{DISCLAIMER}</div>
+              </article>
+            </div>
+          </div>
+
+          <div className="export-panel">
+            <div className="export-buttons">
+              <button
+                type="button"
+                className="export-btn"
+                data-export="pdf"
+                onClick={() => downloadExport("pdf", unlocked)}
+              >
+                {exportStatus === "working" && exportKind === "pdf" ? "Preparing PDF…" : "Download watermarked PDF"}
+              </button>
+              <button
+                type="button"
+                className="export-btn"
+                data-export="docx"
+                onClick={() => downloadExport("docx", unlocked)}
+              >
+                {exportStatus === "working" && exportKind === "docx" ? "Preparing DOCX…" : "Download watermarked DOCX"}
+              </button>
+            </div>
+            <p className="export-status" role="status" aria-live="polite">
+              {exportStatus === "done" ? L("downloadStartedLabel", "Your download has started.") : exportStatus === "error" ? L("exportErrorLabel", "Export failed. Your letter is unchanged — try again.") : L("exportFormatNote", "Free preview exports carry the DRAFT PREVIEW watermark.")}
+            </p>
+            <div className="unlock-note">
+              <p>{L("paidNotice", "Clean PDF + editable DOCX: $9.90 one-time for 1 letter, or $19.90 one-time for a 5-letter pack. Checkout is in preparation while store review is pending — nothing is charged today.")}</p>
+            </div>
+          </div>
+        </div>
+      </form>
+
+      <div className="tool-sample-bar" data-shipsite-sample="filled-sample">
+        <span>{isSample ? "Showing a labeled sample letter with realistic details." : "Showing your letter."} Edit any field or restore the sample — nothing is uploaded.</span>
+        <button type="button" className="text-button" onClick={loadSample}>Load filled sample</button>
+      </div>
+    </section>
+  );
+}

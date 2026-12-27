@@ -39,6 +39,11 @@
       "id": "choices-and-rights",
       "title": "Your choices",
       "body": "You can clear or abandon a draft rather than pay for export. Depending on where you live, you may have rights to request access, correction or deletion of personal data we hold about you. Submit requests through our [contact page](/contact/); we may verify your identity before acting. Browser storage controls are described in our [cookie policy](/cookies/)."
+    },
+    {
+      "id": "your-files",
+      "title": "Your Files",
+      "body": "Processing that runs on your device uploads no file. The site records only an anonymous summary of each job (such as its length, format and whether it succeeded), never a file's content or name."
     }
   ],
   "schema": {

@@ -13,17 +13,15 @@
       "label": "Get Single Letter",
       "href": "/pricing/",
       "primary": true,
-      "action": "checkout",
       "product": "single-letter",
-      "provider": "stripe"
+      "provider": "waffo"
     },
     {
       "label": "Get 5-Letter Pack",
       "href": "/pricing/",
       "primary": false,
-      "action": "checkout",
       "product": "five-letter-pack",
-      "provider": "stripe"
+      "provider": "waffo"
     }
   ],
   "sections": [

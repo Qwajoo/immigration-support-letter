@@ -1,3 +1,5 @@
+import { handleShipsiteAuth } from "./lib/shipsite-auth.mjs";
+import { verifyWebhook } from "@waffo/pancake-ts";
 // CSP script-src (CSP_SCRIPT_SRC wrangler var):
 //   unset / anything else -> no script-src of either kind (the default). The
 //                            enforced header still carries base-uri,
@@ -196,8 +198,46 @@ async function retainedStyle(request, response, env, ctx) {
   return response;
 }
 
+
+const JSON_HEADERS = { "content-type": "application/json; charset=utf-8" };
+function jsonResponse(body, status = 200) {
+  return new Response(JSON.stringify(body), { status, headers: JSON_HEADERS });
+}
+async function handleApi(request, env, ctx) {
+  const url = new URL(request.url);
+  const path = url.pathname.replace(/\/+$/, "");
+  if (path.startsWith("/api/auth")) return handleShipsiteAuth(request, env, { ctx });
+  if (path === "/api/pay/status") {
+    const key = env.WAFFO_PRIVATE_KEY || env.WAFFO_API_KEY || "";
+    return jsonResponse({ keysBound: Boolean(key), mode: key ? "live" : "setup", project: env.SHIPSITE_PROJECT_ID, products: [] });
+  }
+  if (path === "/api/contact" && request.method === "POST") {
+    let body;
+    try { body = await request.json(); } catch { return jsonResponse({ error: "invalid_json" }, 400); }
+    const email = String(body.email || "").trim();
+    const message = String(body.message || "").trim();
+    if (!email || !email.includes("@") || !message) return jsonResponse({ error: "invalid_input" }, 400);
+    if (env.DB) {
+      await env.DB.prepare("INSERT INTO contact_messages (id, email, message, created_at) VALUES (?, ?, ?, ?)")
+        .bind(crypto.randomUUID(), email, message, new Date().toISOString()).run();
+    }
+    return jsonResponse({ ok: true });
+  }
+  if (path === "/api/pay/checkout") {
+    return jsonResponse({ error: "checkout_not_open" }, 503);
+  }
+  if (path === "/api/pay/webhook" && request.method === "POST") {
+    const raw = await request.text();
+    const sig = request.headers.get("x-waffo-signature") || request.headers.get("x-signature") || "";
+    try { verifyWebhook(raw, sig); } catch { return jsonResponse({ error: "invalid_signature" }, 400); }
+    return jsonResponse({ ok: true });
+  }
+  return jsonResponse({ error: "not_found" }, 404);
+}
+
 export default {
   async fetch(request, env, ctx) {
+    if (new URL(request.url).pathname.startsWith("/api/")) return handleApi(request, env, ctx);
     const secureUrl = httpsRedirectFor(request.url);
     if (secureUrl) return new Response(null, { status: httpsRedirectStatus(request.method), headers: { Location: secureUrl, "Cache-Control": "public, max-age=3600" } });
     const canonical = publicHostRedirect(request, env);

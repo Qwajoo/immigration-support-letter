@@ -1,0 +1,29 @@
+import { renderCopy } from "./ContentSections";
+import Link from "next/link";
+import content from "@/content/home.json";
+import { uiStringsFor } from "@/lib/ui-strings";
+import { SiteShell } from "@/components/site/SiteShell";
+import { LetterBuilderTool } from "./LetterBuilderTool";
+import { ContentSection, FaqSection } from "./ContentSections";
+
+export function HomePage() {
+  return (
+    <SiteShell currentPath="/">
+      <div className="tool-hero">
+        <h1 className="tool-h1">{content.h1}</h1>
+        <LetterBuilderTool strings={uiStringsFor("en")} />
+      </div>
+      <div className="hero-support">
+        <p>{renderCopy(content.heroText)}</p>
+        <div className="hero-ctas">
+          <a href="#tool" className="primary-link">Start my letter preview</a>
+          <Link href="/pricing/" className="secondary-link">See one-time export prices</Link>
+        </div>
+      </div>
+      {content.sections.map((section) => (
+        <ContentSection key={section.id} section={section} />
+      ))}
+      <FaqSection items={content.faq} />
+    </SiteShell>
+  );
+}

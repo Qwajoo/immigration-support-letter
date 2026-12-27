@@ -1,0 +1,62 @@
+import { renderCopy } from "./ContentSections";
+import content from "@/content/pricing.json";
+import { SiteShell } from "@/components/site/SiteShell";
+import { ContentSection, FaqSection } from "./ContentSections";
+
+export function PricingPage() {
+  return (
+    <SiteShell currentPath="/pricing/">
+      <div className="page-container">
+        <div className="page-head">
+          <h1 className="page-h1">{content.h1}</h1>
+          <p className="page-lead">{renderCopy(content.heroText)}</p>
+        </div>
+        <section aria-labelledby="plans-heading" className="ss-section" style={{ paddingTop: 18 }}>
+          <h2 id="plans-heading">One-time export options</h2>
+          <div className="plan-grid">
+            <div className="plan-card">
+              <p className="plan-name">Free Preview</p>
+              <p className="plan-price">$0</p>
+              <p className="plan-period">Free forever · no account needed</p>
+              <ul>
+                <li>Full guided fields and 28 U.S.C. § 1746 declaration</li>
+                <li>Live watermarked formatted preview</li>
+                <li>Watermarked PDF and DOCX download on your device</li>
+              </ul>
+              <a href="/#tool" className="secondary-link">Open the free builder</a>
+            </div>
+            <div className="plan-card featured">
+              <p className="plan-name">Single Letter</p>
+              <p className="plan-price">$9.90</p>
+              <p className="plan-period">One-time payment · not a subscription</p>
+              <ul>
+                <li>1 clean, watermark-free PDF + editable DOCX</li>
+                <li>1 unlocked letter credit on your device</li>
+                <li>Keep editing your draft locally</li>
+              </ul>
+              <button type="button" className="plan-disabled-btn" disabled>Checkout in preparation</button>
+            </div>
+            <div className="plan-card">
+              <p className="plan-name">5-Letter Pack</p>
+              <p className="plan-price">$19.90</p>
+              <p className="plan-period">One-time payment · not a subscription</p>
+              <ul>
+                <li>5 clean, watermark-free PDF + DOCX exports</li>
+                <li>Best for family and witness letter sets</li>
+                <li>Same live preview before any purchase</li>
+              </ul>
+              <button type="button" className="plan-disabled-btn" disabled>Checkout in preparation</button>
+            </div>
+          </div>
+          <p className="review-note">
+            Paid export is sold through Waffo (pancake.waffo.ai) as a one-time purchase, never a subscription. Checkout is not open yet while payment merchant review is pending: nothing is charged today, and no free trial of clean exports is offered because the free preview already shows the full result.
+          </p>
+        </section>
+      </div>
+      {content.sections.map((section) => (
+        <ContentSection key={section.id} section={section} />
+      ))}
+      <FaqSection items={content.faq} />
+    </SiteShell>
+  );
+}

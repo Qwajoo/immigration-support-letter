@@ -1,0 +1,340 @@
+export const DISCLAIMER =
+  "This tool is a document drafting and formatting utility, not a law firm, and does not provide legal advice.";
+export const DRAFT_MARK = "DRAFT PREVIEW";
+export const DECLARATION_INSIDE_US =
+  "I declare under penalty of perjury that the foregoing is true and correct.";
+export const DECLARATION_OUTSIDE_US =
+  "I declare under penalty of perjury under the laws of the United States of America that the foregoing is true and correct.";
+export const DECLARATION_NON_US =
+  "I declare that the statements made in this letter are true and correct to the best of my knowledge and belief.";
+
+export const SCENARIOS = [
+  "Family sponsorship support",
+  "Extreme hardship",
+  "Bona fide relationship",
+  "Employment support",
+] as const;
+
+export type Scenario = (typeof SCENARIOS)[number];
+
+export interface LetterInput {
+  scenario: string;
+  destination: string;
+  signingLocation: string;
+  writerName: string;
+  applicantName: string;
+  relationship: string;
+  knownDuration: string;
+  letterDate: string;
+  recipient: string;
+  caseNumber: string;
+  writerAddress: string;
+  writerPhone: string;
+  writerEmail: string;
+  specificFacts: string;
+  consent: string;
+  notary: boolean;
+  applicantANumber?: string;
+  writerStatus?: string;
+}
+
+export const SAMPLE_INPUT: LetterInput = {
+  scenario: "Family sponsorship support",
+  destination: "United States",
+  signingLocation: "Inside the United States",
+  writerName: "Daniel Reyes",
+  applicantName: "Maria Elena Lopez",
+  relationship: "Cousin",
+  knownDuration: "18 years",
+  letterDate: "December 27, 2026",
+  recipient: "U.S. Citizenship and Immigration Services",
+  caseNumber: "",
+  writerAddress: "742 Evergreen Avenue, San Antonio, TX 78205",
+  writerPhone: "(210) 555-0148",
+  writerEmail: "daniel.reyes@example.com",
+  specificFacts:
+    "In June 2022, I helped Daniel and Priya move into their apartment on Alder Street and stayed for a week to care for their daughter Sofia after her surgery.",
+  consent: "yes",
+  notary: false,
+  applicantANumber: "A123456789",
+  writerStatus: "U.S. citizen by birth",
+};
+
+export const BLANK_INPUT: LetterInput = {
+  ...SAMPLE_INPUT,
+  writerName: "",
+  applicantName: "",
+  relationship: "",
+  knownDuration: "",
+  caseNumber: "",
+  writerPhone: "",
+  specificFacts: "",
+  consent: "yes",
+  notary: false,
+  applicantANumber: "",
+  writerStatus: "",
+};
+
+export const INPUT_ID_TO_KEY: Record<string, keyof LetterInput> = {
+  scenario: "scenario",
+  destination: "destination",
+  "signing-location": "signingLocation",
+  "writer-name": "writerName",
+  "applicant-name": "applicantName",
+  relationship: "relationship",
+  "known-duration": "knownDuration",
+  "letter-date": "letterDate",
+  recipient: "recipient",
+  "case-number": "caseNumber",
+  "writer-address": "writerAddress",
+  "writer-phone": "writerPhone",
+  "writer-email": "writerEmail",
+  "specific-facts": "specificFacts",
+  consent: "consent",
+};
+
+export interface LetterPartIndex {
+  id: string;
+  labelKey: string;
+  present: boolean;
+}
+
+export interface FormattedLetter {
+  dateLine: string;
+  recipientLines: string[];
+  subjectLine: string;
+  referenceLine: string;
+  salutation: string;
+  paragraphs: string[];
+  declarationCaption: string;
+  declarationLines: string[];
+  closingLine: string;
+  signatureLines: string[];
+  notaryLines: string[];
+  plainText: string;
+  wordCount: number;
+  pageCount: number;
+  index: LetterPartIndex[];
+}
+
+export function normalizeDateLabel(raw: string): string {
+  const value = raw.trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    const [y, m, d] = value.split("-").map(Number);
+    const dt = new Date(Date.UTC(y, m - 1, d));
+    if (!Number.isNaN(dt.getTime())) {
+      return dt.toLocaleDateString("en-US", {
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+        timeZone: "UTC",
+      });
+    }
+  }
+  return value;
+}
+
+function scenarioPurpose(s: string): { noun: string; focus: string } {
+  switch (s) {
+    case "Extreme hardship":
+      return {
+        noun: "letter of support concerning extreme hardship",
+        focus:
+          "I am writing to describe the practical and emotional consequences I have personally seen and to explain why this support matters to my family.",
+      };
+    case "Bona fide relationship":
+      return {
+        noun: "letter attesting to a bona fide relationship",
+        focus:
+          "I am writing to share firsthand observations of the genuine nature of this relationship and the everyday life I have witnessed firsthand.",
+      };
+    case "Employment support":
+      return {
+        noun: "employment and character support letter",
+        focus:
+          "I am writing to describe the applicant's reliability, character and contributions that I have observed directly over time.",
+      };
+    default:
+      return {
+        noun: "family support letter",
+        focus:
+          "I am writing to support this application based on my personal knowledge of the applicant and our family circumstances.",
+      };
+  }
+}
+
+function buildParagraphs(input: LetterInput): string[] {
+  const w = input.writerName.trim();
+  const a = input.applicantName.trim();
+  const rel = input.relationship.trim();
+  const dur = input.knownDuration.trim();
+  const facts = input.specificFacts.trim().replace(/\s+/g, " ");
+  const purpose = scenarioPurpose(input.scenario);
+  const dest = input.destination.trim() || "United States";
+
+  const statusClause = input.writerStatus?.trim() ? ` I am a ${input.writerStatus.trim()}.` : "";
+  const identityLine =
+    dest === "United States"
+      ? `My name is ${w}.${statusClause} I live at ${input.writerAddress.trim() || "the address listed above"}${
+          input.writerEmail.trim() ? `, and my email address is ${input.writerEmail.trim()}` : ""
+        }.`
+      : `My name is ${w}. I live at ${input.writerAddress.trim() || "the address listed above"}.`;
+
+  const relationshipParagraph = `I have known ${a} for ${dur}, and our relationship is that of ${rel}. ${purpose.focus} I submit this ${purpose.noun} for ${dest} immigration purposes and ask that it be considered alongside the applicant's file.`;
+
+  // Keep the writer's own incident text verbatim so dates, names and details match their account.
+  const factsParagraph = `Specific example from my own knowledge: ${facts}`;
+
+  const closingParagraph =
+    input.scenario === "Employment support"
+      ? `Based on ${dur} of direct acquaintance, I am glad to confirm these observations about ${a}. Please contact me at ${input.writerEmail.trim() || "the email address above"}${
+          input.writerPhone.trim() ? ` or ${input.writerPhone.trim()}` : ""
+        } if you need to verify any detail in this letter.`
+      : `I make this statement voluntarily and to the best of my personal knowledge. If you need clarification about the events described above, please contact me at ${input.writerEmail.trim() || "the email address above"}${
+          input.writerPhone.trim() ? ` or ${input.writerPhone.trim()}` : ""
+        }.`;
+
+  return [identityLine, relationshipParagraph, factsParagraph, closingParagraph];
+}
+
+export function declarationFor(input: LetterInput): { lines: string[]; caption: string } {
+  const dateLabel = normalizeDateLabel(input.letterDate) || input.letterDate.trim();
+  if (input.destination === "United States" || !input.destination) {
+    if (input.signingLocation === "Outside the United States") {
+      return {
+        caption: "28 U.S.C. § 1746(b) unsworn declaration — executed abroad",
+        lines: [
+          DECLARATION_OUTSIDE_US,
+          `Date: ${dateLabel}`,
+        ],
+      };
+    }
+    return {
+      caption: "28 U.S.C. § 1746 unsworn declaration",
+      lines: [
+        DECLARATION_INSIDE_US,
+        `Executed within the United States on ${dateLabel}.`,
+      ],
+    };
+  }
+  return {
+    caption:
+      input.destination === "Canada"
+        ? "Statement of truth (Canada)"
+        : input.destination === "United Kingdom"
+          ? "Statement of truth (United Kingdom)"
+          : "Declaration of truth",
+    lines: [
+      DECLARATION_NON_US,
+      `Signed on ${dateLabel}.`,
+    ],
+  };
+}
+
+export function buildLetter(input: LetterInput): FormattedLetter {
+  const dateLine = normalizeDateLabel(input.letterDate) || input.letterDate.trim();
+  const recipientLines = (input.recipient.trim() || "U.S. Citizenship and Immigration Services")
+    .split(/\n+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const aNum = input.applicantANumber?.trim() ? ` (A-Number: ${input.applicantANumber.trim().replace(/^A/i, "A-")})` : "";
+  const subjectLine = `Re: ${scenarioPurpose(input.scenario).noun} for ${input.applicantName.trim()}${aNum}`;
+  const referenceLine = input.caseNumber.trim()
+    ? `Case / Receipt Number: ${input.caseNumber.trim()}`
+    : "";
+  const salutation =
+    input.destination === "United States" ? "Dear Immigration Officer," : "Dear Sir or Madam,";
+  const paragraphs = buildParagraphs(input);
+  const declaration = declarationFor(input);
+  const closingLine = "Sincerely,";
+  const signatureLines = [
+    "________________________________________",
+    input.writerName.trim(),
+    ...(input.writerAddress.trim() ? input.writerAddress.trim().split(/\n+/) : []),
+    ...([
+      input.writerPhone.trim() ? `Phone: ${input.writerPhone.trim()}` : "",
+      input.writerEmail.trim() ? `Email: ${input.writerEmail.trim()}` : "",
+    ].filter(Boolean) as string[]),
+  ];
+  const notaryLines = input.notary
+    ? [
+        "NOTARY JURAT (Optional)",
+        "State / Country of ________________________ )",
+        "County of ________________________________ )",
+        `Subscribed and sworn to (or affirmed) before me on ${dateLine} by ${input.writerName.trim()}, proved to me on the basis of satisfactory evidence to be the person whose name is subscribed above.`,
+        "________________________________________",
+        "Signature of Notary Public        Commission expires: ____________",
+      ]
+    : [];
+
+  const plainText = [
+    DRAFT_MARK,
+    dateLine,
+    ...recipientLines,
+    subjectLine,
+    ...(referenceLine ? [referenceLine] : []),
+    salutation,
+    ...paragraphs,
+    declaration.caption,
+    ...declaration.lines,
+    closingLine,
+    ...signatureLines,
+    ...(notaryLines.length ? notaryLines : []),
+    DISCLAIMER,
+  ].join("\n");
+
+  const wordCount = plainText.trim().split(/\s+/).filter(Boolean).length;
+  const estimatedLines = plainText.split("\n").reduce(
+    (acc, line) => acc + Math.max(1, Math.ceil(line.length / 88)),
+    0,
+  );
+  const pageCount = Math.max(1, Math.ceil(estimatedLines / 44));
+
+  return {
+    dateLine,
+    recipientLines,
+    subjectLine,
+    referenceLine,
+    salutation,
+    paragraphs,
+    declarationCaption: declaration.caption,
+    declarationLines: declaration.lines,
+    closingLine,
+    signatureLines,
+    notaryLines,
+    plainText,
+    wordCount,
+    pageCount,
+    index: [
+      { id: "date", labelKey: "dateRecipient", present: Boolean(dateLine && recipientLines.length) },
+      { id: "identity", labelKey: "writerIdentity", present: Boolean(input.writerName.trim() && input.writerAddress.trim()) },
+      { id: "relationship", labelKey: "relationship", present: Boolean(input.relationship.trim() && input.knownDuration.trim()) },
+      { id: "incidents", labelKey: "incidents", present: input.specificFacts.trim().length >= 40 },
+      { id: "declaration", labelKey: "declaration", present: true },
+      { id: "signature", labelKey: "signature", present: Boolean(input.writerName.trim()) },
+      ...(input.notary ? [{ id: "notary", labelKey: "notary", present: true }] : []),
+    ],
+  };
+}
+
+export function validateLetterInput(input: LetterInput, errorLabels: Record<string, string>) {
+  const errors: Record<string, string> = {};
+  const requiredText: Array<[keyof LetterInput, string]> = [
+    ["writerName", "writer-name"],
+    ["applicantName", "applicant-name"],
+    ["relationship", "relationship"],
+    ["knownDuration", "known-duration"],
+    ["letterDate", "letter-date"],
+    ["recipient", "recipient"],
+  ];
+  for (const [key, id] of requiredText) {
+    if (!String(input[key]).trim()) errors[id] = errorLabels[id] || "This field is required.";
+  }
+  const facts = input.specificFacts.trim();
+  if (facts.length < 40) errors["specific-facts"] = errorLabels["specific-facts"] || "Add specific facts.";
+  if (input.consent !== "yes") errors.consent = errorLabels.consent || "Please confirm.";
+  if (input.writerEmail.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.writerEmail.trim())) {
+    errors["writer-email"] = "Enter a valid email address (or leave it blank).";
+  }
+  return errors;
+}
