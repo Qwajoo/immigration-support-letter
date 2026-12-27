@@ -21,7 +21,8 @@ const STORAGE_KEY = "isl_letter_draft_v1";
 
 export function LetterBuilderTool({ strings }: { strings: UiStrings }) {
   const [input, setInput] = useState<LetterInput>(() => ({ ...SAMPLE_INPUT }));
-  const [state, setState] = useState<"idle" | "working" | "result" | "error">("result");
+  const [state, setState] = useState<"idle" | "working" | "result" | "error">("idle");
+  const [buildCount, setBuildCount] = useState(0);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSample, setIsSample] = useState(true);
   const [unlocked] = useState(false);
@@ -74,7 +75,7 @@ export function LetterBuilderTool({ strings }: { strings: UiStrings }) {
       const nextErrors = { ...errors };
       delete nextErrors[id];
       setErrors(nextErrors);
-      if (state === "error") setState("result");
+      if (state === "error") setState(buildCount === 0 ? "idle" : "result");
     }
   }
 
@@ -142,6 +143,7 @@ export function LetterBuilderTool({ strings }: { strings: UiStrings }) {
     setExportStatus("idle");
     if (timerRef.current) clearTimeout(timerRef.current);
     timerRef.current = setTimeout(() => {
+      setBuildCount((n) => n + 1);
       setState("result");
       if (window.innerWidth < 900) {
         paperRef.current?.scrollIntoView({ block: "start", behavior: "smooth" });
@@ -395,9 +397,12 @@ export function LetterBuilderTool({ strings }: { strings: UiStrings }) {
             <span className="preview-label">{L("previewHeading", "Live formatted preview")}</span>
             <span className="preview-badge">{L("watermarkBadge", "Watermarked free preview")}</span>
           </div>
+          {buildCount > 0 && state === "result" && (
+            <p className="field-hint" role="status">Letter preview updated</p>
+          )}
           <div className="paper-stage">
             <div className="paper-wrap">
-              <article className="paper" data-tool-output aria-live="polite">
+              <article className="paper" data-tool-output data-build-seq={buildCount} aria-live="polite">
                 <div className="watermark" aria-hidden="true">{DRAFT_MARK}</div>
                 <div className="paper-body">
                   <p className="p-date">{letter.dateLine}</p>
