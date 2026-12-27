@@ -21,7 +21,7 @@ const STORAGE_KEY = "isl_letter_draft_v1";
 
 export function LetterBuilderTool({ strings }: { strings: UiStrings }) {
   const [input, setInput] = useState<LetterInput>(() => ({ ...SAMPLE_INPUT }));
-  const [state, setState] = useState<"idle" | "working" | "result" | "error">("result");
+  const [state, setState] = useState<"idle" | "working" | "result" | "error">("idle");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSample, setIsSample] = useState(true);
   const [unlocked] = useState(false);
@@ -92,7 +92,7 @@ export function LetterBuilderTool({ strings }: { strings: UiStrings }) {
     setInput(next);
     setIsSample(true);
     setErrors({});
-    setState("result");
+    setState("idle");
     setExportStatus("idle");
     persist(next);
   }
@@ -104,7 +104,7 @@ export function LetterBuilderTool({ strings }: { strings: UiStrings }) {
     setIsSample(false);
     persist(prev);
     setErrors({});
-    setState("result");
+    setState("idle");
   }
 
   function onReset() {
@@ -113,7 +113,7 @@ export function LetterBuilderTool({ strings }: { strings: UiStrings }) {
     setInput(next);
     setIsSample(false);
     setErrors({});
-    setState("result");
+    setState("idle");
     setExportStatus("idle");
     persist(next);
   }
