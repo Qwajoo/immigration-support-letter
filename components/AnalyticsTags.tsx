@@ -61,7 +61,7 @@ export function AnalyticsTags() {
       if (typeof w.plausible !== "function") {
         const fn = function () {
           // eslint-disable-next-line prefer-rest-params
-          fn.q.push(arguments);
+          (fn as unknown as { q: unknown[] }).q.push(arguments);
         } as (...args: unknown[]) => void;
         (fn as unknown as { q: unknown[] }).q = [];
         w.plausible = fn;
