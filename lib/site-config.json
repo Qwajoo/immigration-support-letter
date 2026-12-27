@@ -1172,6 +1172,7 @@
   },
   "analyticsTags": {
     "ga4": "G-9QRNJKN3B8",
+    "gtm": "GTM-MNR7N4CF",
     "plausible": {
       "src": "https://plausible.shipsolo.io/js/script.js",
       "domain": "immigrationsupportletter.com"

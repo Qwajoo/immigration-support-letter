@@ -395,7 +395,7 @@ export function LetterBuilderTool({ strings }: { strings: UiStrings }) {
         <div className="ss-tool-part preview-part" data-part="output" ref={paperRef}>
           <div className="preview-head">
             <span className="preview-label">{L("previewHeading", "Live formatted preview")}</span>
-            <span className="preview-badge">{L("watermarkBadge", "Watermarked free preview")}</span>
+            <span className="draft-watermark-badge">{L("watermarkBadge", "Watermarked free preview")}</span>
           </div>
           {buildCount > 0 && state === "result" && (
             <p className="field-hint" role="status">Letter preview updated</p>

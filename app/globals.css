@@ -266,7 +266,7 @@ select.ss-field-control {
 .preview-part { background: var(--surface-alt); border-radius: 10px; padding: 12px; gap: 10px; }
 .preview-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 .preview-label { font-weight: 700; font-size: 14px; }
-.preview-badge { font-size: 12px; background: var(--accent-soft); color: var(--accent); padding: 4px 10px; border-radius: 6px; font-weight: 600; }
+.draft-watermark-badge { font-size: 12px; background: var(--accent-soft); color: var(--accent); padding: 4px 10px; border-radius: 6px; font-weight: 600; }
 .paper-stage { display: flex; justify-content: center; }
 .paper-wrap { width: 100%; max-width: 560px; }
 .paper {
