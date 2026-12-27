@@ -222,7 +222,7 @@ a:hover { color: var(--highlight-dark); }
 }
 .tool-topbar {
   display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
-  padding: 12px 18px; background: var(--surface-alt); border-radius: 12px 12px 0 0;
+  padding: 8px 18px; background: var(--surface-alt); border-radius: 12px 12px 0 0;
 }
 .tool-topbar-title { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
 .tool-topbar-title strong { font-size: 16px; }
@@ -231,8 +231,8 @@ a:hover { color: var(--highlight-dark); }
 .ss-tool-body[data-split] {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 20px;
-  padding: 16px 18px 12px;
+  gap: 16px;
+  padding: 12px 18px 10px;
   align-items: start;
 }
 @media (min-width: 900px) {
@@ -243,7 +243,7 @@ a:hover { color: var(--highlight-dark); }
 }
 .ss-tool-part { min-width: 0; min-inline-size: 0; display: flex; flex-direction: column; gap: 10px; }
 .ss-fields.tool-fields[data-columns="2"] {
-  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px;
 }
 .field-span-2 { grid-column: 1 / -1; min-width: 0; }
 .ss-tool.letter-builder .ss-field {
@@ -316,7 +316,7 @@ select.ss-field-control {
   position: relative; background: #fff; color: #17222d; border-radius: 6px;
   padding: 24px 26px 16px; overflow: hidden;
   font-family: var(--font-serif); font-size: 12.5px; line-height: 1.42;
-  max-height: 470px; overflow-y: auto;
+  max-height: 430px; overflow-y: auto;
 }
 .watermark {
   position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;

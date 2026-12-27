@@ -39,9 +39,9 @@ export function PricingPage() {
             <div className="plan-card">
               <p className="plan-name">5-Letter Pack</p>
               <p className="plan-price">$19.90</p>
-              <p className="plan-period">One-time payment · not a subscription</p>
+              <p className="plan-period">5 export credits · never expire</p>
               <ul>
-                <li>5 clean, watermark-free PDF + DOCX exports</li>
+                <li>Unlocks 5 letters for clean download</li>
                 <li>Best for family and witness letter sets</li>
                 <li>Same live preview before any purchase</li>
               </ul>

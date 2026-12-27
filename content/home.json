@@ -154,7 +154,7 @@
     {
       "id": "export-and-pricing",
       "title": "Export clean files once",
-      "body": "After checking the preview, unlock clean downloads with a one-time payment. Neither option is a subscription, nothing renews automatically, and no free trial unlocks clean exports.",
+      "body": "After checking the preview, decide whether you need a clean download. Nothing renews automatically, and no free trial unlocks clean files.",
       "items": [
         {
           "title": "Single Letter — $9.90",
@@ -162,7 +162,7 @@
         },
         {
           "title": "5-Letter Pack — $19.90",
-          "body": "One-time payment for 5 export credits that unlock 5 different letter drafts. Each unlocked draft downloads as PDF and DOCX; unused credits never expire and can accumulate."
+          "body": "Covers 5 separate letter drafts for family or witness statements, so each writer’s statement stays distinct; unused credits never expire."
         },
         {
           "title": "Re-downloads and checkout",

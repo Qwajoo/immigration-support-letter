@@ -57,9 +57,6 @@ export function ContentSection({ section }: { section: SectionData }) {
                 ))}
               </tbody>
             </table>
-            {section.table.lastCheckedAt && (
-              <p style={{ padding: "8px 16px", fontSize: 13 }}>Checked <time dateTime={section.table.lastCheckedAt}>{section.table.lastCheckedAt}</time></p>
-            )}
           </div>
         )}
       </div>
@@ -77,7 +74,7 @@ export function FaqSection({ items }: { items: Array<{ question: string; answer:
           {items.map((f, i) => (
             <details className="faq-item" key={i} open={i === 0}>
               <summary>{f.question}</summary>
-              <p>{f.answer}</p>
+              <p>{renderCopy(f.answer)}</p>
             </details>
           ))}
         </div>

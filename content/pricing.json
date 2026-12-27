@@ -36,11 +36,11 @@
         },
         {
           "title": "Single Letter — for one writer's letter",
-          "body": "$9.90 once. 1 export credit and 1 unlocked letter, with clean PDF and editable DOCX export and no watermark."
+          "body": "Your unlocked letter stays editable on your device after download, and re-downloading it later never spends another credit."
         },
         {
           "title": "5-Letter Pack — for a family or witness set",
-          "body": "$19.90 once. 5 export credits and 5 unlocked letters, with clean PDF and editable DOCX export and no watermark. Best value for several letters."
+          "body": "Designed for several writers supporting one case: apply the pack across different letter drafts over time, with no expiry on unused credits."
         }
       ]
     },
@@ -117,8 +117,7 @@
             "status": "working",
             "recordKey": "scenarios"
           }
-        ],
-        "lastCheckedAt": "2026-12-27"
+        ]
       }
     },
     {

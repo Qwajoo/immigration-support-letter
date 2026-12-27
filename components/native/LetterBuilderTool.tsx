@@ -369,7 +369,7 @@ export function LetterBuilderTool({ strings }: { strings: UiStrings }) {
             <summary>{L("moreOptionsLabel", "More options: recipient, sender details and declaration")}</summary>
             <div className="ss-fields secondary-grid" data-columns="2">
               {textField("recipient", L("recipientLabel", "Recipient / agency"), "recipient", "U.S. Citizenship and Immigration Services")}
-              {textField("case-number", L("caseNumberLabel", "Case number (optional)"), "caseNumber", "A-Number or receipt number (optional)")}
+              {textField("case-number", L("caseNumberLabel", "Case number (optional)"), "caseNumber", "A-Number or receipt number")}
               {textField("writer-address", L("writerAddressLabel", "Writer's address"), "writerAddress", "Street, city, state and ZIP")}
               {textField("writer-phone", L("writerPhoneLabel", "Writer's phone"), "writerPhone", "(555) 555-0100")}
               {textField("writer-email", L("writerEmailLabel", "Writer's email"), "writerEmail", "name@example.com")}
