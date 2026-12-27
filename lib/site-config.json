@@ -1162,6 +1162,7 @@
     }
   ],
   "footerNote": "This tool is a document drafting and formatting utility, not a law firm, and does not provide legal advice. Immigration Support Letter is an independent site run by its owner, not affiliated with, sponsored by or endorsed by USCIS, DHS or any law firm.",
+  "contactEmail": "hello@immigrationsupportletter.com",
   "freeFirstLaunch": {
     "reason": "no_domain",
     "deferred": [
@@ -1170,8 +1171,10 @@
     ],
     "reviewPricing": true
   },
+  "attribution": false,
   "analyticsTags": {
     "ga4": "G-9QRNJKN3B8",
+    "clarity": "zzhfvq9cx7",
     "gtm": "GTM-MNR7N4CF",
     "plausible": {
       "src": "https://plausible.shipsolo.io/js/script.js",
