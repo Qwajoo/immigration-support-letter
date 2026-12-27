@@ -1,4 +1,5 @@
 import { handleShipsiteAuth } from "./lib/shipsite-auth.mjs";
+import siteConfig from "./lib/site-config.json";
 import { verifyWebhook } from "@waffo/pancake-ts";
 // CSP script-src (CSP_SCRIPT_SRC wrangler var):
 //   unset / anything else -> no script-src of either kind (the default). The
@@ -203,6 +204,45 @@ const JSON_HEADERS = { "content-type": "application/json; charset=utf-8" };
 function jsonResponse(body, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: JSON_HEADERS });
 }
+const SERVER_ONLY_EVENTS = new Set([
+  "purchase", "refund", "paid_task", "checkout_started", "checkout_completed", "checkout_expired", "payment_failed",
+]);
+const AGGREGATE_BLOCKED_PROPS = new Set([
+  "attempt_id", "checkout_id", "checkoutId", "checkout_reference", "checkoutReference", "session_id", "sessionId",
+  "order_id", "ref", "sfr",
+]);
+const AGGREGATE_MODE = (siteConfig?.runtimePrivacy?.analytics || "aggregate") !== "session";
+const eventRateBuckets = new Map();
+
+function cleanEventPath(raw) {
+  const value = typeof raw === "string" ? raw.trim() : "";
+  if (!value.startsWith("/")) return "/";
+  return (value.split("#")[0].split("?")[0] || "/").slice(0, 200);
+}
+
+function cleanEventProps(raw, isProbe) {
+  const out = {};
+  if (raw && typeof raw === "object" && !Array.isArray(raw)) {
+    for (const [key, value] of Object.entries(raw)) {
+      if (Object.keys(out).length >= 24) break;
+      if (!/^[a-zA-Z][a-zA-Z0-9_]{0,39}$/.test(key)) continue;
+      if (AGGREGATE_MODE && AGGREGATE_BLOCKED_PROPS.has(key)) continue;
+      if (key === "utm_content") {
+        if (raw.entrance === true && typeof value === "string") out.utm_content = value.slice(0, 120);
+        continue;
+      }
+      if (typeof value === "string") out[key] = value.slice(0, 120);
+      else if (typeof value === "number" && Number.isFinite(value)) out[key] = value;
+      else if (typeof value === "boolean") out[key] = value;
+    }
+    if (typeof out.referrer === "string" && out.referrer) {
+      try { const u = new URL(out.referrer); out.referrer = (u.origin + u.pathname).slice(0, 120); } catch {}
+    }
+  }
+  if (isProbe) out.probe = 1;
+  return out;
+}
+
 async function handleApi(request, env, ctx) {
   const url = new URL(request.url);
   const path = url.pathname.replace(/\/+$/, "");
@@ -239,6 +279,42 @@ async function handleApi(request, env, ctx) {
   }
   if (path === "/api/_site/events" && request.method === "POST") {
     if (!env.DB) return jsonResponse({ error: "database_not_bound" }, 503);
+    const rateKey = request.headers.get("x-shipsite-qa-visit") || request.headers.get("cf-connecting-ip") || "anon";
+    const nowMs = Date.now();
+    const bucket = eventRateBuckets.get(rateKey);
+    if (!bucket || nowMs - bucket.start >= 60000) {
+      if (eventRateBuckets.size > 5000) eventRateBuckets.clear();
+      eventRateBuckets.set(rateKey, { start: nowMs, count: 1 });
+    } else {
+      bucket.count += 1;
+      if (bucket.count > 600) return jsonResponse({ error: "rate_limited" }, 429);
+    }
+    let body;
+    try { body = await request.json(); } catch { return jsonResponse({ error: "invalid_json" }, 400); }
+    const list = Array.isArray(body) ? body.slice(0, 50)
+      : Array.isArray(body?.events) ? body.events.slice(0, 50)
+      : [body];
+    const isProbe = request.headers.get("x-shipsite-probe") === "1" || Boolean(request.headers.get("x-shipsite-qa-visit"));
+    for (const item of list) {
+      const name = typeof item?.name === "string" ? item.name : "";
+      if (SERVER_ONLY_EVENTS.has(name)) return jsonResponse({ error: "server_only_event" }, 400);
+      if (!/^[a-z][a-z0-9_]{1,39}$/.test(name)) return jsonResponse({ error: "invalid_event_name" }, 400);
+    }
+    try {
+      for (const item of list) {
+        const name = item.name;
+        const eventPath = cleanEventPath(item.path);
+        const props = cleanEventProps(item.props, isProbe || item.props?.probe === 1);
+        const sid = AGGREGATE_MODE ? "" : (typeof item.sid === "string" ? item.sid.slice(0, 64) : "");
+        const id = "evt_" + crypto.randomUUID().replace(/-/g, "").slice(0, 16);
+        const result = await env.DB.prepare(
+          "INSERT INTO shipsite_events (id, name, path, props, occurred_at, sid) VALUES (?, ?, ?, ?, ?, ?)"
+        ).bind(id, name, eventPath, JSON.stringify(props), new Date().toISOString(), sid).run();
+        if (!result || result.meta?.changes !== 1) return jsonResponse({ error: "storage_failed" }, 500);
+      }
+    } catch (err) {
+      return jsonResponse({ error: "storage_failed", detail: String(err?.message || err).slice(0, 120) }, 500);
+    }
     return jsonResponse({ ok: true }, 202);
   }
   if (path === "/api/pay/checkout") {
