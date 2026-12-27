@@ -39,7 +39,7 @@ const MEASUREMENT_SCRIPT_HOSTS = [
   "https://www.google-analytics.com", "https://*.google-analytics.com",
   "https://www.clarity.ms", "https://*.clarity.ms",
   "https://static.cloudflareinsights.com",
-  "https://plausible.io",
+  "https://plausible.io", "https://plausible.shipsolo.io",
 ];
 const MEASUREMENT_CONNECT_HOSTS = [
   ...MEASUREMENT_SCRIPT_HOSTS,
@@ -203,6 +203,7 @@ const JSON_HEADERS = { "content-type": "application/json; charset=utf-8" };
 function jsonResponse(body, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: JSON_HEADERS });
 }
+const eventRateBuckets = new Map();
 async function handleApi(request, env, ctx) {
   const url = new URL(request.url);
   const path = url.pathname.replace(/\/+$/, "");
@@ -237,9 +238,38 @@ async function handleApi(request, env, ctx) {
     }
     return jsonResponse({ ok: true, stored: true, id }, 201);
   }
-  if (path === "/api/_site/events" && request.method === "POST") {
+  if (path === "/api/_site/events") {
+    if (request.method !== "POST") return jsonResponse({ error: "method_not_allowed" }, 405);
     if (!env.DB) return jsonResponse({ error: "database_not_bound" }, 503);
-    return jsonResponse({ ok: true }, 202);
+    const visitorKey = request.headers.get("x-shipsite-qa-visit") || request.headers.get("cf-connecting-ip") || "anon";
+    const nowMs = Date.now();
+    const bucket = eventRateBuckets.get(visitorKey);
+    if (!bucket || nowMs - bucket.start >= 60000) eventRateBuckets.set(visitorKey, { start: nowMs, count: 1 });
+    else {
+      bucket.count += 1;
+      if (bucket.count > 120) return jsonResponse({ error: "rate_limited" }, 429);
+    }
+    let body;
+    try { body = await request.json(); } catch { return jsonResponse({ error: "invalid_json" }, 400); }
+    const name = typeof body?.name === "string" ? body.name : "";
+    if (!/^[a-z][a-z0-9_]{1,39}$/.test(name)) return jsonResponse({ error: "invalid_event_name" }, 400);
+    if (name === "purchase" || name === "refund") return jsonResponse({ error: "server_only_event" }, 400);
+    let eventPath = "/";
+    if (typeof body?.path === "string" && body.path.startsWith("/")) eventPath = body.path.split(/[?#]/)[0].slice(0, 200) || "/";
+    const props = body?.props && typeof body.props === "object" && !Array.isArray(body.props) ? { ...body.props } : {};
+    if (request.headers.get("x-shipsite-probe") === "1") props.probe = 1;
+    let propsJson = JSON.stringify(props);
+    if (propsJson.length > 4096) propsJson = JSON.stringify({ probe: props.probe === 1 ? 1 : undefined, truncated: true });
+    const id = "evt_" + crypto.randomUUID().replace(/-/g, "").slice(0, 16);
+    const occurredAt = new Date(nowMs).toISOString();
+    try {
+      await env.DB.prepare(
+        "INSERT INTO shipsite_events (id, name, path, props, occurred_at, sid) VALUES (?, ?, ?, ?, ?, ?)"
+      ).bind(id, name, eventPath, propsJson, occurredAt, "").run();
+    } catch (err) {
+      return jsonResponse({ error: "storage_failed", detail: String(err?.message || err).slice(0, 120) }, 500);
+    }
+    return jsonResponse({ ok: true, id }, 202);
   }
   if (path === "/api/pay/checkout") {
     return jsonResponse({ error: "checkout_not_open" }, 503);
