@@ -37,14 +37,18 @@ const cspManifestCache = new WeakMap();
 const MEASUREMENT_SCRIPT_HOSTS = [
   "https://www.googletagmanager.com", "https://*.googletagmanager.com",
   "https://www.google-analytics.com", "https://*.google-analytics.com",
-  "https://www.clarity.ms", "https://*.clarity.ms",
+  "https://www.clarity.ms", "https://*.clarity.ms", "https://scripts.clarity.ms",
   "https://static.cloudflareinsights.com",
   "https://plausible.io",
 ];
 const MEASUREMENT_CONNECT_HOSTS = [
   ...MEASUREMENT_SCRIPT_HOSTS,
-  "https://*.analytics.google.com", "https://www.google.com",
+  "https://analytics.google.com", "https://*.analytics.google.com", "https://www.google.com",
   "https://cloudflareinsights.com",
+];
+const MEASUREMENT_IMAGE_HOSTS = [
+  "https://www.googletagmanager.com", "https://www.google-analytics.com", "https://*.google-analytics.com",
+  "https://www.clarity.ms", "https://*.clarity.ms", "https://c.clarity.ms",
 ];
 
 /** `policy` with the measurement hosts (plus `extraHosts`: the site's own Plausible and ad hosts from csp.json) in its connect-src and script-src. */
@@ -52,7 +56,7 @@ export function withMeasurementHosts(policy, extraHosts = []) {
   const parts = String(policy ?? "").split(";").map((part) => part.trim()).filter(Boolean);
   const named = (name) => parts.findIndex((part) => part.split(/\s+/)[0].toLowerCase() === name);
   const fallback = named("default-src");
-  for (const [directive, hosts] of [["connect-src", MEASUREMENT_CONNECT_HOSTS], ["script-src", MEASUREMENT_SCRIPT_HOSTS]]) {
+  for (const [directive, hosts] of [["connect-src", MEASUREMENT_CONNECT_HOSTS], ["script-src", MEASUREMENT_SCRIPT_HOSTS], ["img-src", MEASUREMENT_IMAGE_HOSTS]]) {
     let at = named(directive);
     if (at < 0) {
       if (fallback < 0) continue;
@@ -296,8 +300,15 @@ export default {
         console.warn(`csp-route-unmapped:${routeKey} — withholding script-src (fail-open)`);
       }
     }
-    const policy = headers.get("Content-Security-Policy") ?? "";
-    if (/(^|;)\s*(connect-src|script-src|default-src)\s/i.test(policy) && (headers.get("Content-Type") ?? "").toLowerCase().includes("text/html")) {
+    let policy = headers.get("Content-Security-Policy") ?? "";
+    const isHtml = (headers.get("Content-Type") ?? "").toLowerCase().includes("text/html");
+    // Production declares connect-src ('self' plus every measurement/plausible
+    // reporting host added below) so analytics beacons are explicitly allowed.
+    if (!preview && isHtml && !/(^|;)\s*connect-src\s/i.test(policy)) {
+      policy = `${policy}; connect-src 'self'`;
+      headers.set("Content-Security-Policy", policy);
+    }
+    if (/(^|;)\s*(connect-src|script-src|default-src)\s/i.test(policy) && isHtml) {
       const manifest = await loadCspManifest(env, request.url);
       headers.set("Content-Security-Policy", withMeasurementHosts(policy, Array.isArray(manifest?.hosts) ? manifest.hosts : []));
     }
