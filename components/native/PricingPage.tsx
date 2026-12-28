@@ -58,7 +58,7 @@ export function PricingPage() {
         <ContentSection key={section.id} section={section} />
       ))}
       <div className="page-container">
-        <p><p>Need a third-party marriage witness statement? Try the <Link href="/bona-fide-marriage-affidavit/">Bona Fide Marriage Affidavit</Link> preset.</p></p>
+        <p>Need a third-party marriage witness statement? Try the <Link href="/bona-fide-marriage-affidavit/">Bona Fide Marriage Affidavit</Link> preset.</p>
       </div>
       <FaqSection items={content.faq} />
     </SiteShell>
