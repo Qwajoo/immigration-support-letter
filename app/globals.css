@@ -348,6 +348,14 @@ select.ss-field-control {
   padding: 6px 18px 10px; font-size: 13px; color: var(--text-muted);
 }
 
+
+/* Content-edge alignment on home */
+@media (min-width: 821px) {
+  .tool-hero { padding-left: 48px; padding-right: 48px; }
+  .site-root > main#main > .page-container { padding-left: 24px; padding-right: 24px; }
+}
+.last-updated-note { font-size: 13px; color: var(--text-muted); margin: 0; }
+
 /* Sections and content pages */
 .ss-section { padding-top: 44px; padding-bottom: 44px; }
 .page-container { max-width: 1192px; margin: 0 auto; padding: 0 24px; }

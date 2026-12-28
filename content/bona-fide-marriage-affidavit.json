@@ -13,7 +13,7 @@
     {
       "id": "builder",
       "title": "Third-Party Witness Preset, Assembled Automatically",
-      "body": "This tool is a document drafting and formatting utility, not a law firm, and does not provide legal advice.\n\nThe builder above is preset for a bona fide marriage affidavit written by a third-party witness — a friend or family member writing about the couple, not either spouse writing about themselves. You answer step-by-step prompts in plain language, and the browser-based generator arranges your answers into formal affidavit paragraphs, headings, and a signature block. There is no manual layout work and no separate text editor to wrestle with.\n\nChanging the witness's identity details, relationship descriptions, or observed events updates the assembled affidavit and its live default preview automatically. Drafting and inspecting the complete watermarked page happen right on this screen.",
+      "body": "The builder above is preset for a bona fide marriage affidavit written by a third-party witness — a friend or family member writing about the couple, not either spouse writing about themselves. You answer step-by-step prompts in plain language, and the browser-based generator arranges your answers into formal affidavit paragraphs, headings, and a signature block. There is no manual layout work and no separate text editor to wrestle with.\n\nChanging the witness's identity details, relationship descriptions, or observed events updates the assembled affidavit and its live default preview automatically. Drafting and inspecting the complete watermarked page happen right on this screen.",
       "items": [
         {
           "title": "Preset wording with your facts",
@@ -96,12 +96,12 @@
     {
       "id": "export-explanation",
       "title": "Full Watermarked Preview and Clean Export",
-      "body": "Drafting and viewing the full watermarked affidavit are free — you see the entire formatted document, not a cut-off excerpt, before deciding anything. Clean PDF and editable DOCX files without a watermark are unlocked after a verified one-time payment; there is no subscription. Visit [pricing](/pricing/) to compare the single-letter and multi-letter options.\n\nThe PDF is set up on US Letter pages with the signature block ready for signing. The DOCX gives you an editable copy so you can make small wording adjustments on your own device after downloading, re-check the printed page, and sign it before the couple submits it with their evidence.\n\nThis tool is a document drafting and formatting utility, not a law firm, and does not provide legal advice."
+      "body": "Drafting and viewing the full watermarked affidavit are free — you see the entire formatted document, not a cut-off excerpt, before deciding anything. Clean PDF and editable DOCX files without a watermark are unlocked after a verified one-time payment; there is no subscription. Visit [pricing](/pricing/) to compare the single-letter and multi-letter options.\n\nThe PDF is set up on US Letter pages with the signature block ready for signing. The DOCX gives you an editable copy so you can make small wording adjustments on your own device after downloading, re-check the printed page, and sign it before the couple submits it with their evidence."
     },
     {
       "id": "start-building",
       "title": "Draft Your Witness Affidavit Now",
-      "body": "This tool is a document drafting and formatting utility, not a law firm, and does not provide legal advice.\n\n[Build affidavit](#builder)"
+      "body": "[Build affidavit](#builder)"
     }
   ],
   "faq": [

@@ -19,6 +19,7 @@ export function HomePage() {
           <a href="#tool" className="primary-link">Start my letter preview</a>
           <Link href="/pricing/" className="secondary-link">See one-time export prices</Link>
         </div>
+        <p className="last-updated-note">Last updated: <time dateTime="2026-12-29">December 29, 2026</time></p>
       </div>
       {content.sections.map((section) => (
         <ContentSection key={section.id} section={section} />

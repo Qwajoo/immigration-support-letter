@@ -10,7 +10,7 @@
       "path": "/",
       "contentKey": "home",
       "title": "Immigration Support Letter — Free Preview & Clean Export",
-      "description": "Build an immigration support letter step by step. Check the full formatted draft with a free watermark preview, then export clean PDF and editable DOCX.",
+      "description": "Build an immigration support letter step by step. Preview a partial draft free, then pay once for a clean PDF and editable DOCX.",
       "index": true,
       "canonical": "/",
       "navLabel": "Immigration Support Letter",
@@ -218,22 +218,49 @@
       "navLabel": "Marriage affidavit",
       "lastModified": "2026-12-28",
       "canonical": "/bona-fide-marriage-affidavit/"
+    },
+    {
+      "path": "/refund-policy/",
+      "contentKey": "refund",
+      "title": "Refund Policy — Immigration Support Letter",
+      "description": "When Immigration Support Letter refunds one-time purchases, what to include in a request and how refunds are returned.",
+      "index": false,
+      "canonical": "/refund/",
+      "navLabel": "Refund Policy — Immigration Support Letter",
+      "routeArchetype": "legal",
+      "indexPolicy": "noindex",
+      "publicExposure": true,
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/refund/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "8b3cd42615744f1bec12965d44e6ff5d30d0fd74b6c04df1020beff9ab6ce815",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_document",
+        "return_to_product"
+      ],
+      "copyContractRef": "copy:13f3ceab81cfdef4b8a1d693b36fd4e91e0e32c1a4e122120d0d47fe42735786",
+      "verdict": "not_applicable",
+      "lastModified": "2026-12-26"
     }
   ],
   "nav": [
-  {
-   "label": "Letter Builder",
-   "href": "/"
-  },
-  {
-   "label": "Marriage affidavit",
-   "href": "/bona-fide-marriage-affidavit/"
-  },
-  {
-   "label": "Pricing",
-   "href": "/pricing/"
-  }
- ],
+    {
+      "label": "Letter Builder",
+      "href": "/"
+    },
+    {
+      "label": "Marriage affidavit",
+      "href": "/bona-fide-marriage-affidavit/"
+    },
+    {
+      "label": "Pricing",
+      "href": "/pricing/"
+    }
+  ],
   "navGroups": [],
   "navMore": [],
   "design": {
