@@ -76,7 +76,7 @@ export function SiteFooter({ config = siteConfig }: { config?: SiteConfig }) {
         <div className="site-footer-brand">
           <p className="site-footer-title">Immigration Support Letter</p>
           <p className="site-footer-disclaimer">{DISCLAIMER}</p>
-          <p className="site-footer-note">{config.footerNote || "Not a law firm. Not affiliated with USCIS."}</p>
+          <p className="site-footer-note">{(config.footerNote || "Not a law firm. Not affiliated with USCIS.").replace(DISCLAIMER, "").trim()}</p>
         </div>
         <nav className="site-footer-links" aria-label="Footer">
           {links.map((l) => (

@@ -31,6 +31,7 @@ export const nativeRoutes: Record<string, ComponentType<NativeRouteProps>> = {
   "/bona-fide-marriage-affidavit/": BonaFideMarriageAffidavitPage,
   "/privacy/": PrivacyPage,
   "/refund/": RefundPage,
+  "/refund-policy/": RefundPage,
   "/terms/": TermsPage,
 };
 
