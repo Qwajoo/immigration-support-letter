@@ -1,8 +1,8 @@
 {
   "title": "Immigration Letter Generator Pricing — Immigration Support Letter",
-  "description": "Immigration letter generator pricing for one-time clean PDF and editable DOCX exports, with free watermarked preview and no subscription.",
+  "description": "Immigration letter generator pricing for one-time clean PDF and editable DOCX exports, with a free partial preview (no free download) and no subscription.",
   "h1": "Immigration Letter Generator Pricing",
-  "heroText": "Immigration Support Letter is for applicants and witnesses who want to check the full layout before paying for clean files. Draft and preview on the [immigration support letter builder](/), then buy only the export access you need.",
+  "heroText": "Immigration Support Letter is for applicants and witnesses who want to check the letter opening and structure before paying for clean files. Draft and preview a partial view on the [immigration support letter builder](/), then buy only the export access you need.",
   "ctas": [
     {
       "label": "Try Free Preview",
@@ -32,7 +32,7 @@
       "items": [
         {
           "title": "Free Preview — for checking your draft first",
-          "body": "$0. Complete the letter and inspect the full live preview with a watermark before deciding whether to export."
+          "body": "$0. Complete the letter and read the opening and structure in a free partial preview (no free download) before paying $9.90 once for 1 clean PDF + editable DOCX, or $19.90 once for 5 letters."
         },
         {
           "title": "Single Letter — for one writer's letter",
@@ -60,7 +60,7 @@
           {
             "cells": [
               "Clean file access",
-              "Watermarked preview only",
+              "Free partial preview (no free download)",
               "Unlocked clean export",
               "Unlocked clean exports"
             ],

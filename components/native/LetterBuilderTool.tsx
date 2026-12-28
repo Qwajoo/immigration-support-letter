@@ -419,9 +419,18 @@ export function LetterBuilderTool({
           )}
           <div className="paper-stage">
             <div className="paper-wrap">
-              <article className="paper" data-tool-output data-build-seq={buildCount} aria-live="polite">
+              <article
+                className="paper"
+                data-tool-output
+                data-build-seq={buildCount}
+                aria-live="polite"
+                style={!unlocked ? { userSelect: "none", WebkitUserSelect: "none" } : undefined}
+                onCopy={!unlocked ? (e) => e.preventDefault() : undefined}
+                onCut={!unlocked ? (e) => e.preventDefault() : undefined}
+                onContextMenu={!unlocked ? (e) => e.preventDefault() : undefined}
+              >
                 <div className="watermark" aria-hidden="true">{DRAFT_MARK}</div>
-                <div className="paper-body">
+                <div className="paper-body" style={{ position: "relative" }}>
                   <p className="p-date">{letter.dateLine}</p>
                   <p className="p-addr">{letter.recipientLines.map((line, i) => <span key={i}>{line}<br /></span>)}</p>
                   <p className="p-re"><strong>{letter.subjectLine}</strong></p>
@@ -438,6 +447,24 @@ export function LetterBuilderTool({
                       {letter.notaryLines.map((line, i) => <p key={i}>{line}</p>)}
                     </div>
                   )}
+                  {!unlocked && (
+                    <div
+                      className="paper-locked-blur"
+                      aria-hidden="true"
+                      style={{
+                        position: "absolute",
+                        left: 0,
+                        right: 0,
+                        bottom: 0,
+                        height: "50%",
+                        backdropFilter: "blur(6px)",
+                        WebkitBackdropFilter: "blur(6px)",
+                        background: "linear-gradient(to bottom, rgba(255,255,255,0) 0%, rgba(255,255,255,0.72) 35%, rgba(255,255,255,0.92) 100%)",
+                        pointerEvents: "none",
+                        zIndex: 2,
+                      }}
+                    />
+                  )}
                 </div>
                 <div className="paper-foot">{DISCLAIMER}</div>
               </article>
@@ -445,26 +472,30 @@ export function LetterBuilderTool({
           </div>
 
           <div className="export-panel">
-            <div className="export-buttons">
-              <button
-                type="button"
-                className="export-btn"
-                data-export="pdf"
-                onClick={() => downloadExport("pdf", unlocked)}
-              >
-                {exportStatus === "working" && exportKind === "pdf" ? "Preparing PDF…" : "Download watermarked PDF"}
-              </button>
-              <button
-                type="button"
-                className="export-btn"
-                data-export="docx"
-                onClick={() => downloadExport("docx", unlocked)}
-              >
-                {exportStatus === "working" && exportKind === "docx" ? "Preparing DOCX…" : "Download watermarked DOCX"}
-              </button>
-            </div>
+            {unlocked ? (
+              <div className="export-buttons">
+                <button
+                  type="button"
+                  className="export-btn"
+                  data-export="pdf"
+                  onClick={() => downloadExport("pdf", true)}
+                >
+                  {exportStatus === "working" && exportKind === "pdf" ? "Preparing PDF…" : "Download clean PDF"}
+                </button>
+                <button
+                  type="button"
+                  className="export-btn"
+                  data-export="docx"
+                  onClick={() => downloadExport("docx", true)}
+                >
+                  {exportStatus === "working" && exportKind === "docx" ? "Preparing DOCX…" : "Download editable DOCX"}
+                </button>
+              </div>
+            ) : (
+              <p className="field-hint">Free partial preview (no free download). Read the opening and structure above; clean PDF + editable DOCX unlock after a one-time purchase.</p>
+            )}
             <p className="export-status" role="status" aria-live="polite">
-              {exportStatus === "done" ? L("downloadStartedLabel", "Your download has started.") : exportStatus === "error" ? L("exportErrorLabel", "Export failed. Your letter is unchanged — try again.") : L("exportFormatNote", "Free preview exports carry the DRAFT PREVIEW watermark.")}
+              {exportStatus === "done" ? L("downloadStartedLabel", "Your download has started.") : exportStatus === "error" ? L("exportErrorLabel", "Export failed. Your letter is unchanged — try again.") : unlocked ? "Clean PDF and editable DOCX export unlocked." : "Free partial preview (no free download); pay $9.90 once for 1 clean PDF + editable DOCX, or $19.90 once for 5 letters."}
             </p>
             <div className="unlock-note">
               <p>{L("paidNotice", "Clean PDF + editable DOCX: $9.90 one-time for 1 letter, or $19.90 one-time for a 5-letter pack. Checkout is in preparation while store review is pending — nothing is charged today.")}</p>

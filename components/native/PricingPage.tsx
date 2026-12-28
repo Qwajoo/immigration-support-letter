@@ -21,8 +21,8 @@ export function PricingPage() {
               <p className="plan-period">Free forever · no account needed</p>
               <ul>
                 <li>Full guided fields and 28 U.S.C. § 1746 declaration</li>
-                <li>Live watermarked formatted preview</li>
-                <li>Watermarked PDF and DOCX download on your device</li>
+                <li>Live partial preview (opening and structure visible, lower half blurred)</li>
+                <li>Free partial preview (no free download)</li>
               </ul>
               <a href="/#tool" className="secondary-link">Open the free builder</a>
             </div>
@@ -50,7 +50,7 @@ export function PricingPage() {
             </div>
           </div>
           <p className="review-note">
-            Paid export is sold through Waffo (pancake.waffo.ai) as a one-time purchase, never a subscription. Checkout is not open yet while payment merchant review is pending: nothing is charged today, and no free trial of clean exports is offered because the free preview already shows the full result.
+            Paid export is sold through Waffo (pancake.waffo.ai) as a one-time purchase, never a subscription. Checkout is not open yet while payment merchant review is pending: nothing is charged today, and no free trial of clean exports is offered because the free tier is a partial preview only and includes no download.
           </p>
         </section>
       </div>

@@ -1,8 +1,8 @@
 {
   "title": "Immigration Support Letter — Free Preview & Clean Export",
-  "description": "Build an immigration support letter step by step. Check the full formatted draft with a free watermark preview, then export clean PDF and editable DOCX.",
+  "description": "Build an immigration support letter step by step. Inspect a free partial preview of your formatted draft (no free download), then pay once for a clean PDF and editable DOCX.",
   "h1": "Immigration Support Letter Builder",
-  "heroText": "Turn what you personally know into a formal English immigration support letter without assembling a template by hand. Answer guided questions about your relationship and firsthand experiences, then inspect the assembled pages before deciding whether to download. No outcome is promised, and no details are invented for you. This tool is a document drafting and formatting utility, not a law firm, and does not provide legal advice.",
+  "heroText": "Turn what you personally know into a formal English immigration support letter without assembling a template by hand. Answer guided questions about your relationship and firsthand experiences, then inspect a free partial preview before deciding whether to buy clean files. No outcome is promised, and no details are invented for you. This tool is a document drafting and formatting utility, not a law firm, and does not provide legal advice.",
   "ctas": [
     {
       "label": "Start my letter",
@@ -108,15 +108,15 @@
     {
       "id": "sample-and-preview",
       "title": "Inspect a complete sample layout",
-      "body": "Every section can be completed and inspected free as a full watermarked preview, with no account required. The sample below is fictional and shows the level of concrete detail a paragraph can carry.",
+      "body": "Every section can be completed free with a live partial preview (opening and structure visible, lower half blurred, no free download), with no account required. The sample below is fictional and shows the level of concrete detail a paragraph can carry.",
       "items": [
         {
           "title": "Fictional sample sentence",
           "body": "“In June 2022, I helped Daniel and Priya move into their apartment on Alder Street, and I have shared dinner with them there most months since.”"
         },
         {
-          "title": "What the full preview shows",
-          "body": "You see the entire letter from address block to closing declaration, including body paragraphs and signature spacing. A visible watermark marks the complimentary preview rather than hiding half the text."
+          "title": "What the free partial preview shows",
+          "body": "You see the opening, addressee block, subject line and letter structure before paying. The lower half of the letter text is blurred with selection and copying disabled; there is no free download. Pay $9.90 once for 1 clean PDF + editable DOCX, or $19.90 once for 5 letters."
         },
         {
           "title": "Page-by-page checks",
@@ -235,7 +235,7 @@
         "url": "https://immigrationsupportletter.com/",
         "applicationCategory": "BusinessApplication",
         "operatingSystem": "Web browser",
-        "description": "A browser-based drafting and formatting utility that turns witness facts into a formal English immigration letter with a free full watermarked preview and paid PDF and editable DOCX export.",
+        "description": "A browser-based drafting and formatting utility that turns witness facts into a formal English immigration letter with a free partial preview (no free download) and one-time paid clean PDF and editable DOCX export.",
         "publisher": {
           "@type": "Organization",
           "name": "Immigration Support Letter",
