@@ -207,18 +207,33 @@
       "copyContractRef": "copy:13f3ceab81cfdef4b8a1d693b36fd4e91e0e32c1a4e122120d0d47fe42735786",
       "verdict": "not_applicable",
       "lastModified": "2026-12-26"
+    },
+    {
+      "path": "/bona-fide-marriage-affidavit/",
+      "contentKey": "bona-fide-marriage-affidavit",
+      "role": "tool_variant",
+      "title": "Bona Fide Marriage Affidavit Builder for USCIS Witnesses",
+      "description": "Create a third-party bona fide marriage affidavit with guided witness questions, a free full watermarked preview, and optional clean PDF and DOCX export.",
+      "index": true,
+      "navLabel": "Marriage affidavit",
+      "lastModified": "2026-12-28",
+      "canonical": "/bona-fide-marriage-affidavit/"
     }
   ],
   "nav": [
-    {
-      "label": "Letter Builder",
-      "href": "/"
-    },
-    {
-      "label": "Pricing",
-      "href": "/pricing/"
-    }
-  ],
+  {
+   "label": "Letter Builder",
+   "href": "/"
+  },
+  {
+   "label": "Marriage affidavit",
+   "href": "/bona-fide-marriage-affidavit/"
+  },
+  {
+   "label": "Pricing",
+   "href": "/pricing/"
+  }
+ ],
   "navGroups": [],
   "navMore": [],
   "design": {

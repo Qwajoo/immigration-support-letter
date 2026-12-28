@@ -23,6 +23,9 @@ export function HomePage() {
       {content.sections.map((section) => (
         <ContentSection key={section.id} section={section} />
       ))}
+      <div className="page-container">
+        <p><Link href="/bona-fide-marriage-affidavit/">Writing a third-party affidavit from a friend or family witness? Open the <strong>Bona Fide Marriage Affidavit</strong> builder preset.</Link></p>
+      </div>
       <FaqSection items={content.faq} />
     </SiteShell>
   );

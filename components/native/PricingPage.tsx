@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { renderCopy } from "./ContentSections";
 import content from "@/content/pricing.json";
 import { SiteShell } from "@/components/site/SiteShell";
@@ -56,6 +57,9 @@ export function PricingPage() {
       {content.sections.map((section) => (
         <ContentSection key={section.id} section={section} />
       ))}
+      <div className="page-container">
+        <p><p>Need a third-party marriage witness statement? Try the <Link href="/bona-fide-marriage-affidavit/">Bona Fide Marriage Affidavit</Link> preset.</p></p>
+      </div>
       <FaqSection items={content.faq} />
     </SiteShell>
   );

@@ -1,0 +1,133 @@
+{
+  "title": "Bona Fide Marriage Affidavit Builder for USCIS Witnesses",
+  "description": "Create a third-party bona fide marriage affidavit with guided witness questions, a free full watermarked preview, and optional clean PDF and DOCX export.",
+  "h1": "Bona Fide Marriage Affidavit Builder for Friends and Family Witnesses",
+  "heroText": "Write a first-person bona fide marriage affidavit as someone who knows both spouses, using guided questions instead of blank-page formatting. Answer in your browser and watch your formal affidavit assemble itself right here.",
+  "ctas": [
+    {
+      "label": "See One-Time Pricing",
+      "href": "/pricing/"
+    }
+  ],
+  "sections": [
+    {
+      "id": "builder",
+      "title": "Third-Party Witness Preset, Assembled Automatically",
+      "body": "This tool is a document drafting and formatting utility, not a law firm, and does not provide legal advice.\n\nThe builder above is preset for a bona fide marriage affidavit written by a third-party witness — a friend or family member writing about the couple, not either spouse writing about themselves. You answer step-by-step prompts in plain language, and the browser-based generator arranges your answers into formal affidavit paragraphs, headings, and a signature block. There is no manual layout work and no separate text editor to wrestle with.\n\nChanging the witness's identity details, relationship descriptions, or observed events updates the assembled affidavit and its live default preview automatically. Drafting and inspecting the complete watermarked page happen right on this screen.",
+      "items": [
+        {
+          "title": "Preset wording with your facts",
+          "body": "The structure, formal phrasing, and declaration language are already chosen for this scenario. Your job is supplying accurate memories; the tool handles where each paragraph and line belongs."
+        },
+        {
+          "title": "Built for outside witnesses",
+          "body": "Prompts assume you are a friend, relative, neighbor, or colleague of the couple. They ask how you know each spouse individually so the output reads as an outside observer's account."
+        }
+      ]
+    },
+    {
+      "id": "guided-questions",
+      "title": "What the Guided Witness Questions Cover",
+      "body": "Every prompt maps to a specific part of the affidavit, so nothing is left as an unlabeled blank.",
+      "items": [
+        {
+          "title": "Writer identity and U.S. legal status where applicable",
+          "body": "Your full name and contact or residential details identify who is making the statement. Status prompts cover U.S. citizenship or other U.S. legal status only where applicable, so you state what is true for you without forcing a category that does not fit."
+        },
+        {
+          "title": "Relationship to both spouses",
+          "body": "Separate prompts capture how you know each spouse — for example, a sibling of one and a friend of the other — rather than treating you as connected to only one person."
+        },
+        {
+          "title": "How long and how you have known them",
+          "body": "Record when and how you met each spouse and roughly how long you have known them as individuals and as a couple, giving context for how close your observation is."
+        },
+        {
+          "title": "Personal knowledge with dates, places, and actions",
+          "body": "Observation prompts ask for events you personally attended or took part in, anchoring each memory in a date or date range, a location, and specific actions you saw."
+        },
+        {
+          "title": "A-Number and receipt number only when known",
+          "body": "Enter the beneficiary's A-Number or the case receipt number only if you actually have them. If they are not known, leave the fields blank and the affidavit stays readable without guessed identifiers."
+        }
+      ]
+    },
+    {
+      "id": "declaration-and-notary",
+      "title": "Penalty of Perjury, Optional Notary, and Affidavit vs. Support Letter",
+      "body": "By default, the affidavit closes with a 28 U.S.C. § 1746 declaration stating under penalty of perjury that the contents are true and correct, followed by a date line and signature block. A notary jurat is available in the builder only as an optional route for writers who choose or are instructed to notarize; an affidavit is not automatically required to be notarized. Always follow case-specific instructions or guidance from a qualified attorney if you receive them.\n\nA bona fide marriage affidavit uses that formal declaration structure to present a witness's personal knowledge of a marriage. An ordinary support letter, such as one drafted in the main [immigration support letter builder](/), focuses on general support and relationship context without that penalty-of-perjury declaration block. Neither document is an official government form, carries an official seal, or promises a USCIS decision."
+    },
+    {
+      "id": "strong-evidence",
+      "title": "Strong Marriage-Knowledge Evidence and a Checklist",
+      "body": "The strongest third-party accounts give concrete, first-hand glimpses of a couple's shared life that an adjudicator cannot get from a marriage certificate alone. Third-party affidavits complement joint records such as shared leases, finances, and photographs, and they add different vantage points alongside affidavits from other relatives or friends. They work as part of a broader evidence package, never as a substitute for required forms or objective records.\n\nUse this checklist on your draft:\n- **Direct observation (strong):** You were there and saw or did it yourself — dinners at the couple's home, helping them move, attending family gatherings where both spouses took part.\n- **Hearsay (weaker as observation):** What a spouse, relative, or friend told you second-hand, such as repeating someone else's account of an argument or reconciliation you never witnessed. If mentioned at all, keep it clearly attributed as what you were told rather than what you saw.\n- **Generic praise (weak on its own):** Broad assurances that the couple is loving, honest, or destined to last. Trade praise for one witnessed moment that shows the quality you mean to describe.\n- **Consistency check:** Names, dates, and places line up with your other recollections and with evidence the couple already has. Leave out any detail you cannot confirm from memory.\n\nTemplate sources and review date: USCIS Form I-751 page and instructions (uscis.gov/i-751) and 28 U.S.C. § 1746 unsworn declarations (uscode.house.gov). Review date: February 2025."
+    },
+    {
+      "id": "sample-annotated",
+      "title": "Annotated Sample Paragraph and Full Affidavit Breakdown",
+      "body": "Text in square brackets is a labeled placeholder from the sample below. Replace every bracketed label with your own real, verified detail before signing; the builder never needs brackets once you answer its questions.\n\n**Generic praise (weak):**\n“[Spouse A] and [Spouse B] are a wonderful couple. They truly love each other, and I completely support their marriage.”\n\n**Concrete sample paragraph (stronger structure):**\n“I, [Witness Full Name], have known [Spouse A Full Name] for [Length of Time Known] and [Spouse B Full Name] since [Date or Occasion You First Met]. On [Specific Date or Date Range] at [Place, such as the couple’s home in City, State], I helped [Spouse A] and [Spouse B] move furniture into their shared apartment and stayed for dinner afterward, where I watched them divide cooking and cleaning tasks in front of their family. On [Second Specific Date] at [Second Place], I accompanied [Spouse B] to [Errand or Family Event] while [Spouse A] worked, and heard them plan together by phone how to handle the week’s schedule.”",
+      "items": [
+        {
+          "title": "Why each placeholder helps",
+          "body": "[Witness Full Name] fixes who is speaking. [Length of Time Known] and [Date or Occasion You First Met] show the basis and depth of your access to each spouse. [Specific Date or Date Range] and [Place] anchor the memory in time and space that other records can corroborate. The moving, cooking, and schedule details describe observable actions rather than asserted feelings. The second event shows you know the couple across settings, not just at one staged occasion."
+        },
+        {
+          "title": "Full section 1 — Title and subject line",
+          "body": "An affidavit caption naming the writer's statement in support of the marriage, with a Re: line for both spouses' full names and the A-Number or receipt number when supplied."
+        },
+        {
+          "title": "Full section 2 — Writer identity and legal status",
+          "body": "Your opening paragraph naming yourself, stating your age or contact details where prompted, and stating your U.S. citizenship or other U.S. status where applicable so the reader knows who is testifying."
+        },
+        {
+          "title": "Full section 3 — Relationship and acquaintance history",
+          "body": "Paragraphs explaining how you are connected to each spouse and how long and how you came to know them, setting up why your observations carry weight."
+        },
+        {
+          "title": "Full section 4 — Personal knowledge body",
+          "body": "One or more first-person paragraphs of dated, located observations modeled on the sample above, written from what you personally witnessed."
+        },
+        {
+          "title": "Full section 5 — Declaration, signature, and date block",
+          "body": "The closing block holding the 28 U.S.C. § 1746 statement, your signature line, printed name, and date — plus a jurat block only when you select that optional layout in the builder."
+        }
+      ]
+    },
+    {
+      "id": "export-explanation",
+      "title": "Full Watermarked Preview and Clean Export",
+      "body": "Drafting and viewing the full watermarked affidavit are free — you see the entire formatted document, not a cut-off excerpt, before deciding anything. Clean PDF and editable DOCX files without a watermark are unlocked after a verified one-time payment; there is no subscription. Visit [pricing](/pricing/) to compare the single-letter and multi-letter options.\n\nThe PDF is set up on US Letter pages with the signature block ready for signing. The DOCX gives you an editable copy so you can make small wording adjustments on your own device after downloading, re-check the printed page, and sign it before the couple submits it with their evidence.\n\nThis tool is a document drafting and formatting utility, not a law firm, and does not provide legal advice."
+    },
+    {
+      "id": "start-building",
+      "title": "Draft Your Witness Affidavit Now",
+      "body": "This tool is a document drafting and formatting utility, not a law firm, and does not provide legal advice.\n\n[Build affidavit](#builder)"
+    }
+  ],
+  "faq": [
+    {
+      "question": "What is the difference between this affidavit and Form I-751?",
+      "answer": "Form I-751 is the USCIS Petition to Remove Conditions on Residence filed in a conditional permanent residence case. A bona fide marriage affidavit is a supporting witness statement that can accompany evidence in such a case; it is not the petition itself and does not replace Form I-751 or required supporting records. Check the current USCIS Form I-751 instructions for filing requirements."
+    },
+    {
+      "question": "Can two or more witnesses share one affidavit from this builder?",
+      "answer": "Each draft is built for one witness speaking in their own first-person voice, with their own identity details and signature block. If several friends or relatives want to write, create a separate draft for each person so every statement reflects only that witness's own memories and bears only that witness's signature."
+    },
+    {
+      "question": "What if I know one spouse well but barely know the other?",
+      "answer": "State the difference honestly. Describe the longer or closer relationship where it exists and give accurate context for how much contact you have had with the other spouse. Do not describe frequent contact or shared experiences you did not have; a narrower, truthful account is stronger than an overstated one."
+    },
+    {
+      "question": "How much detail should I put in the observations section?",
+      "answer": "Include enough specific, dated episodes to show real knowledge of the couple's shared life, and stop when each paragraph adds something new. Two or three well-anchored memories you can describe clearly are more useful than a long list of vague recollections. There is no fixed page quota to fill."
+    },
+    {
+      "question": "Does an AI model write or rewrite my affidavit text?",
+      "answer": "No. The builder assembles your affidavit in the browser from preset wording and the answers you enter, rather than sending your memories to a language model for rewriting. The same answers produce the same assembled text, and editing an answer updates the corresponding part of the draft."
+    },
+    {
+      "question": "Can the couple pay for my clean export on my behalf?",
+      "answer": "Yes. Either the witness or someone in the couple can complete the one-time purchase to unlock clean files. After downloading, give the clean PDF or DOCX to the witness so they can review every fact, make any needed corrections, and sign their own statement."
+    }
+  ]
+}

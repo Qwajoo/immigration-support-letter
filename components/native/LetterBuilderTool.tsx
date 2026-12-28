@@ -19,8 +19,25 @@ type TextKey = keyof LetterInput;
 
 const STORAGE_KEY = "isl_letter_draft_v1";
 
-export function LetterBuilderTool({ strings }: { strings: UiStrings }) {
-  const [input, setInput] = useState<LetterInput>(() => ({ ...SAMPLE_INPUT }));
+const MARRIAGE_AFFIDAVIT_INPUT: LetterInput = {
+  ...SAMPLE_INPUT,
+  scenario: "Bona fide relationship",
+  recipient: "U.S. Citizenship and Immigration Services",
+  relationship: "Close family friend of both spouses",
+  specificFacts:
+    "In June 2022, I helped Maria Elena Lopez and her husband move into their apartment on Alder Street and stayed for a week to care for their daughter Sofia after her surgery. I have shared holidays and family meals with the couple every month since 2021.",
+};
+
+export function LetterBuilderTool({
+  strings,
+  preset,
+}: {
+  strings: UiStrings;
+  preset?: "marriage-affidavit";
+}) {
+  const defaultInput = preset === "marriage-affidavit" ? MARRIAGE_AFFIDAVIT_INPUT : SAMPLE_INPUT;
+  const storageKey = preset === "marriage-affidavit" ? "isl_marriage_affidavit_draft_v1" : STORAGE_KEY;
+  const [input, setInput] = useState<LetterInput>(() => ({ ...defaultInput }));
   const [state, setState] = useState<"idle" | "working" | "result" | "error">("idle");
   const [buildCount, setBuildCount] = useState(0);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -34,11 +51,11 @@ export function LetterBuilderTool({ strings }: { strings: UiStrings }) {
 
   useEffect(() => {
     try {
-      const raw = window.localStorage.getItem(STORAGE_KEY);
+      const raw = window.localStorage.getItem(storageKey);
       if (raw) {
         const parsed = JSON.parse(raw);
         if (parsed && typeof parsed === "object" && typeof parsed.writerName === "string") {
-          setInput({ ...SAMPLE_INPUT, ...parsed });
+          setInput({ ...defaultInput, ...parsed });
           setIsSample(false);
         }
       }
@@ -48,7 +65,7 @@ export function LetterBuilderTool({ strings }: { strings: UiStrings }) {
     return () => {
       if (timerRef.current) clearTimeout(timerRef.current);
     };
-  }, []);
+  }, [storageKey, defaultInput]);
 
   const s = strings as unknown as Record<string, unknown>;
   const L = (key: string, fallback: string) => (typeof s[key] === "string" && s[key] ? (s[key] as string) : fallback);
@@ -57,7 +74,7 @@ export function LetterBuilderTool({ strings }: { strings: UiStrings }) {
 
   function persist(next: LetterInput) {
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      window.localStorage.setItem(storageKey, JSON.stringify(next));
     } catch {
       // Ignore storage quota errors.
     }
@@ -89,7 +106,7 @@ export function LetterBuilderTool({ strings }: { strings: UiStrings }) {
 
   function loadSample() {
     historyRef.current.push(input);
-    const next = { ...SAMPLE_INPUT };
+    const next = { ...defaultInput };
     setInput(next);
     setIsSample(true);
     setErrors({});
