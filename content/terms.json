@@ -30,6 +30,25 @@
       "id": "liability-and-changes",
       "title": "Liability and changes",
       "body": "We aim to keep formatting functions available and reproducible, but cannot warrant uninterrupted access or that a draft meets an officer's expectations. To the extent permitted by law, liability for losses arising from use of the service is limited to the amount you paid for the relevant purchase, except where liability cannot legally be limited. We may update these terms by posting a revised version on this page."
+    },
+    {
+      "id": "term-termination-breach-liability",
+      "title": "Term, Termination & Breach Liability",
+      "body": "These Terms take effect when you first use the Service and remain in effect for as long as you use it, until the Service or your access ends under these Terms. Paid export packs are one-time purchases and do not renew automatically.",
+      "items": [
+        {
+          "title": "User breach examples",
+          "body": "Breach of these Terms includes fabricating or forging evidence; making false statements or misrepresentations in immigration letters; reselling or sharing generator or paid export access; unauthorized use of another person's payment method; or treating generated output as legal advice."
+        },
+        {
+          "title": "Actions we may take upon breach",
+          "body": "Upon a breach we may issue warnings, suspend or terminate your access to or use of the Service, and revoke purchased export permissions or unused credits without refund in the case of a material breach. To the extent permitted by law, you remain liable for damages and losses arising from your breach."
+        },
+        {
+          "title": "Non-breach termination and data deletion",
+          "body": "You may stop using the Service at any time, and either party may end non-breach use or request account and data deletion by emailing hello@immigrationsupportletter.com. If we terminate your access without user breach, we will provide a pro-rata refund of unused paid export credits to the original payment method, consistent with our [refund policy](/refund/)."
+        }
+      ]
     }
   ],
   "schema": {
