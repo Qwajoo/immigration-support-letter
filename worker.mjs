@@ -2,6 +2,8 @@ import { handleShipsiteAuth } from "./lib/shipsite-auth.mjs";
 import { handleShipsiteRelay } from "./lib/shipsite-relay.mjs";
 import siteConfig from "./lib/site-config.json";
 import { verifyWebhook } from "@waffo/pancake-ts";
+import { WAFFO_TIERS, BUYER_COOKIE, LAST_ORDER_COOKIE, cookieString, parseCookies, buyerKeyFromRequest, createD1Store, resolveTier, inspectProviderOrder, verifiedReturnOrigin, reconcileOrder } from "./lib/waffo-orders.mjs";
+import { createWaffoProvider } from "./lib/waffo-provider.mjs";
 // CSP script-src (CSP_SCRIPT_SRC wrangler var):
 //   unset / anything else -> no script-src of either kind (the default). The
 //                            enforced header still carries base-uri,
@@ -346,6 +348,179 @@ function directGoogleFallback(request, env, path) {
 
 const APPROVED_ONE_TIME_PLANS = {"single":{"amountCents":990,"credits":1},"family-5":{"amountCents":1990,"credits":5}};
 
+// ---- Waffo payments (live one-time checkout, /api/pay/*) --------------------
+// Adapter + domain logic live in lib/waffo-provider.mjs / lib/waffo-orders.mjs;
+// these helpers wire them to the Worker env. Offline tests (scripts/offline-waffo.mjs)
+// run the same paths with a mock provider and isolated storage.
+
+function payModeFor(env) {
+  return env.SHIPSITE_ENVIRONMENT === "production" ? "live" : "test";
+}
+
+function payProvider(env) {
+  return createWaffoProvider({
+    merchantId: env.PAYMENT_MERCHANT_ID,
+    privateKey: env.PAYMENT_PRIVATE_KEY,
+    mode: payModeFor(env),
+  });
+}
+
+function payProductFor(env, tierId) {
+  return tierId === "single" ? env.WAFFO_PRODUCT_SINGLE
+    : tierId === "family-5" ? env.WAFFO_PRODUCT_FAMILY_5
+    : null;
+}
+
+function payConfig(env) {
+  return { storeId: env.WAFFO_STORE_ID, projectId: env.SHIPSITE_PROJECT_ID };
+}
+
+function payJson(body, status = 200, setCookie = null) {
+  const headers = { ...JSON_HEADERS };
+  if (setCookie) headers["Set-Cookie"] = setCookie;
+  return new Response(JSON.stringify(body), { status, headers });
+}
+
+async function payCheckout(request, env) {
+  if (siteConfig.publicSalesAllowed !== true) return payJson({ ok: false, error: "sales_closed" }, 403);
+  const provider = payProvider(env);
+  if (!provider || !env.WAFFO_STORE_ID || !env.SHIPSITE_PROJECT_ID || !env.DB) {
+    return payJson({ ok: false, error: "api_key_missing" }, 503);
+  }
+  const url = new URL(request.url);
+  let raw = {};
+  if (request.method === "GET") {
+    raw = { plan: url.searchParams.get("plan"), amountCents: url.searchParams.get("amountCents") };
+  } else {
+    try { raw = await request.json(); } catch { raw = {}; }
+  }
+  const tier = resolveTier({ tierId: raw.plan, amountCents: raw.amountCents, amountRequired: true });
+  if (!tier.ok) return payJson({ ok: false, error: tier.code }, tier.status);
+  const productId = payProductFor(env, tier.tier.tierId);
+  if (!productId) return payJson({ ok: false, error: "product_not_mapped" }, 503);
+
+  // Bind the order to a stable buyer session before the redirect.
+  let token = parseCookies(request.headers.get("cookie"))[BUYER_COOKIE];
+  if (!token) {
+    token = crypto.randomUUID().replace(/-/g, "") + crypto.randomUUID().replace(/-/g, "");
+  }
+  const buyerKey = "bs_" + await sha256HexText(token);
+  const orderId = "wo_" + crypto.randomUUID();
+  const merchantReference = `waffo_${env.SHIPSITE_PROJECT_ID}_${tier.tier.tierId}_${orderId}`;
+  const now = Date.now();
+  const store = createD1Store(env.DB);
+  await store.insertOrder({
+    order_id: orderId,
+    merchant_reference: merchantReference,
+    buyer_key: buyerKey,
+    session_id: null,
+    user_id: null,
+    project_id: env.SHIPSITE_PROJECT_ID,
+    store_id: env.WAFFO_STORE_ID,
+    mode: payModeFor(env),
+    tier_id: tier.tier.tierId,
+    credits: tier.tier.credits,
+    period: "one-time",
+    amount_cents: tier.tier.amountCents,
+    currency: tier.tier.currency,
+    status: "pending",
+    created_at: now,
+    updated_at: now,
+  });
+
+  const origin = verifiedReturnOrigin(request, env);
+  let session;
+  try {
+    session = await provider.createCheckoutSession({
+      productId,
+      currency: tier.tier.currency,
+      merchantReference,
+      metadata: {
+        shipsite_project_id: env.SHIPSITE_PROJECT_ID,
+        shipsite_tier_id: tier.tier.tierId,
+      },
+      successUrl: `${origin}/api/pay/return?ref=${encodeURIComponent(merchantReference)}`,
+      cancelUrl: `${origin}/pricing/`,
+    });
+  } catch (err) {
+    await store.updateOrder(orderId, { status: "checkout_failed", updated_at: Date.now() });
+    return payJson({ ok: false, error: "checkout_failed" }, 502);
+  }
+  await store.updateOrder(orderId, {
+    provider_session_id: session.sessionId || null,
+    checkout_url: session.checkoutUrl,
+    updated_at: Date.now(),
+  });
+  const setCookie = cookieString(BUYER_COOKIE, token, { maxAge: 60 * 60 * 24 * 180, secure: true });
+  if (request.method === "GET") {
+    return new Response(null, { status: 303, headers: { Location: session.checkoutUrl, "Set-Cookie": setCookie } });
+  }
+  return payJson({ ok: true, checkoutUrl: session.checkoutUrl, orderId }, 200, setCookie);
+}
+
+async function payReturn(request, env) {
+  const url = new URL(request.url);
+  const origin = verifiedReturnOrigin(request, env);
+  const ref = url.searchParams.get("ref");
+  if (!ref || !env.DB) return new Response(null, { status: 303, headers: { Location: `${origin}/pricing/` } });
+  const store = createD1Store(env.DB);
+  const order = await store.getOrderByMerchantRef(ref);
+  const buyerKey = await buyerKeyFromRequest(request);
+  if (!order || !buyerKey || order.buyer_key !== buyerKey) {
+    return new Response(null, { status: 303, headers: { Location: `${origin}/pricing/` } });
+  }
+  const provider = payProvider(env);
+  if (provider) {
+    try {
+      await reconcileOrder({ store, provider, order, config: payConfig(env) });
+    } catch (err) {
+      // Leave the order ungranted; the signed webhook reconciles it later.
+    }
+  }
+  return new Response(null, { status: 303, headers: { Location: `${origin}/pricing/?checkout=done` } });
+}
+
+async function payEntitlement(request, env) {
+  const buyerKey = env.DB ? await buyerKeyFromRequest(request) : null;
+  if (!buyerKey) return payJson({ ok: true, credits: 0, activeTier: null });
+  const store = createD1Store(env.DB);
+  const ent = await store.getEntitlement(buyerKey);
+  return payJson({ ok: true, credits: ent?.credits ?? 0, activeTier: ent?.active_tier ?? null });
+}
+
+async function payWebhook(request, env) {
+  const raw = await request.text();
+  const sig = request.headers.get("x-waffo-signature") || request.headers.get("waffo-signature") || "";
+  let event;
+  try {
+    event = verifyWebhook(raw, sig, { environment: payModeFor(env) === "live" ? "prod" : "test" });
+  } catch (err) {
+    return payJson({ ok: false, error: "invalid_signature" }, 401);
+  }
+  const type = String(event?.type || event?.eventType || "");
+  const data = event?.data || event?.payload || {};
+  // Acknowledge unrelated notifications (subscriptions, store events) without side effects.
+  const relevant = type === "checkout.completed" || type === "order.completed" || type === "refund.completed" || type === "refund.succeeded";
+  if (!relevant || !env.DB) return payJson({ ok: true });
+  const store = createD1Store(env.DB);
+  const sessionId = data.sessionId || data.checkoutSessionId || null;
+  const providerOrderId = data.orderId || data.onetimeOrderId || null;
+  let order = sessionId ? await store.getOrderByProviderSession(sessionId) : null;
+  if (!order && providerOrderId) {
+    order = await store.getOrderByProviderOrderId(env.WAFFO_STORE_ID, payModeFor(env), providerOrderId);
+  }
+  // No local order: acknowledge; never infer the buyer from a pending row.
+  if (!order) return payJson({ ok: true, unmatched: true });
+  const provider = payProvider(env);
+  if (!provider) return payJson({ ok: true });
+  try {
+    await reconcileOrder({ store, provider, order, config: payConfig(env) });
+  } catch (err) {
+    return payJson({ ok: false, error: "reconcile_failed" }, 500);
+  }
+  return payJson({ ok: true });
+}
+
 async function ensureStripeDedupeTable(db) {
   await db.prepare(`CREATE TABLE IF NOT EXISTS shipsite_stripe_events (
     event_id TEXT PRIMARY KEY,
@@ -460,8 +635,17 @@ async function handleApi(request, env, ctx) {
   }
   if (path.startsWith("/api/auth/")) return jsonResponse({ error: "not_found" }, 404);
   if (path === "/api/pay/status") {
-    const key = env.WAFFO_PRIVATE_KEY || env.WAFFO_API_KEY || "";
-    return jsonResponse({ keysBound: Boolean(key), mode: key ? "live" : "setup", project: env.SHIPSITE_PROJECT_ID, products: [] });
+    const mode = env.SHIPSITE_ENVIRONMENT === "production" ? "live" : "test";
+    const keysBound = Boolean(env.PAYMENT_MERCHANT_ID && env.PAYMENT_PRIVATE_KEY);
+    return jsonResponse({
+      keysBound,
+      mode: keysBound ? mode : "setup",
+      project: env.SHIPSITE_PROJECT_ID,
+      products: {
+        "single": env.WAFFO_PRODUCT_SINGLE || null,
+        "family-5": env.WAFFO_PRODUCT_FAMILY_5 || null,
+      },
+    });
   }
   if ((path === "/api/contact" || path === "/api/_site/contact") && request.method === "POST") {
     let body;
@@ -530,13 +714,16 @@ async function handleApi(request, env, ctx) {
     return jsonResponse({ ok: true }, 202);
   }
   if (path === "/api/pay/checkout") {
-    return jsonResponse({ error: "checkout_not_open" }, 503);
+    return payCheckout(request, env);
+  }
+  if (path === "/api/pay/return") {
+    return payReturn(request, env);
+  }
+  if (path === "/api/pay/entitlement") {
+    return payEntitlement(request, env);
   }
   if (path === "/api/pay/webhook" && request.method === "POST") {
-    const raw = await request.text();
-    const sig = request.headers.get("x-waffo-signature") || request.headers.get("x-signature") || "";
-    try { verifyWebhook(raw, sig); } catch { return jsonResponse({ error: "invalid_signature" }, 400); }
-    return jsonResponse({ ok: true });
+    return payWebhook(request, env);
   }
   return jsonResponse({ error: "not_found" }, 404);
 }
