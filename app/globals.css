@@ -504,4 +504,6 @@ table.data-table th { background: var(--surface-alt); font-weight: 700; }
 @media (max-width: 480px) {
   .growth-sample-letter { padding: 16px; }
   .hero-tool-hint { font-size: 12px; }
+  .growth-actions { flex-direction: column; align-items: stretch; }
+  .growth-actions > * { width: 100%; }
 }

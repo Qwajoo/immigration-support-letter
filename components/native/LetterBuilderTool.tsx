@@ -519,7 +519,7 @@ export function LetterBuilderTool({
               <p className="field-hint">Free partial preview (no free download). Read the opening and structure above; clean PDF + editable DOCX unlock after a one-time purchase.</p>
             )}
             <p className="export-status" role="status" aria-live="polite">
-              {exportStatus === "done" ? L("downloadStartedLabel", "Your download has started.") : exportStatus === "error" ? L("exportErrorLabel", "Export failed. Your letter is unchanged — try again.") : unlocked ? "Clean PDF and editable DOCX export unlocked." : "Free partial preview (no free download); pay $9.90 once for 1 clean PDF + editable DOCX, or $19.90 once for 5 letters."}
+              {exportStatus === "done" ? L("downloadStartedLabel", "Your download has started.") : exportStatus === "error" ? L("exportErrorLabel", "Export failed. Your letter is unchanged — try again.") : unlocked ? "Clean PDF and editable DOCX export unlocked." : "Free partial preview (no free download)."}
             </p>
             <div className="unlock-note">
               <p>{L("paidNotice", "Clean PDF + editable DOCX: $9.90 one-time for 1 letter, or $19.90 one-time for a 5-letter pack. Checkout is in preparation while store review is pending — nothing is charged today.")}</p>
