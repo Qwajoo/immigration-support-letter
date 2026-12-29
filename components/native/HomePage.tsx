@@ -5,12 +5,14 @@ import { uiStringsFor } from "@/lib/ui-strings";
 import { SiteShell } from "@/components/site/SiteShell";
 import { LetterBuilderTool } from "./LetterBuilderTool";
 import { ContentSection, FaqSection } from "./ContentSections";
+import { FamilyGrowthSections } from "./FamilyGrowthSections";
 
 export function HomePage() {
   return (
     <SiteShell currentPath="/">
       <div className="tool-hero">
         <h1 className="tool-h1">{content.h1}</h1>
+        <p className="hero-tool-hint">Free fictional family sample below — edit any field and generate your preview right here.</p>
         <LetterBuilderTool strings={uiStringsFor("en")} />
       </div>
       <div className="hero-support">
@@ -27,6 +29,7 @@ export function HomePage() {
       <div className="page-container">
         <p><Link href="/bona-fide-marriage-affidavit/">Writing a third-party affidavit from a friend or family witness? Open the <strong>Bona Fide Marriage Affidavit</strong> builder preset.</Link></p>
       </div>
+      <FamilyGrowthSections />
       <FaqSection items={content.faq} />
     </SiteShell>
   );

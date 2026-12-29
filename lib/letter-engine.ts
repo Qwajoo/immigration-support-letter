@@ -53,11 +53,24 @@ export const SAMPLE_INPUT: LetterInput = {
   writerPhone: "(210) 555-0148",
   writerEmail: "daniel.reyes@example.com",
   specificFacts:
-    "In June 2022, I helped Daniel and Priya move into their apartment on Alder Street and stayed for a week to care for their daughter Sofia after her surgery.",
+    "In June 2022, I helped Maria Elena Lopez move into her apartment on Alder Street in San Antonio, Texas, and stayed for a week to help care for her daughter Sofia after her surgery.\n" +
+    "On November 19, 2023, I drove Maria Elena Lopez to her follow-up appointment at the community health clinic on Zarzamora Street in San Antonio and sat with her through the visit.\n" +
+    "Since January 2024, Maria Elena Lopez has hosted our family dinner at her home on Alder Street on the first Sunday of every month, and I have attended nearly every dinner to help cook and clean up.",
   consent: "yes",
   notary: false,
-  applicantANumber: "A123456789",
+  applicantANumber: "A-123456789",
   writerStatus: "U.S. citizen by birth",
+};
+
+export const FAMILY_SAMPLE_EVENT = "isl:load-family-sample";
+
+// Complete fictional family sponsorship preset: Daniel Reyes (cousin, U.S. citizen
+// by birth) writing for Maria Elena Lopez (A-Number A-123456789).
+export const FAMILY_SAMPLE_INPUT: LetterInput = {
+  ...SAMPLE_INPUT,
+  applicantANumber: "A-123456789",
+  writerStatus: "U.S. citizen by birth",
+  notary: false,
 };
 
 export const BLANK_INPUT: LetterInput = {
@@ -183,7 +196,10 @@ function buildParagraphs(input: LetterInput): string[] {
   const relationshipParagraph = `I have known ${a} for ${dur}, and our relationship is that of ${rel}. ${purpose.focus} I submit this ${purpose.noun} for ${dest} immigration purposes and ask that it be considered alongside the applicant's file.`;
 
   // Keep the writer's own incident text verbatim so dates, names and details match their account.
-  const factsParagraph = `Specific example from my own knowledge: ${facts}`;
+  const factsLines = input.specificFacts
+    .split(/\n+/)
+    .map((line) => line.replace(/\s+/g, " ").trim())
+    .filter(Boolean);
 
   const closingParagraph =
     input.scenario === "Employment support"
@@ -194,7 +210,7 @@ function buildParagraphs(input: LetterInput): string[] {
           input.writerPhone.trim() ? ` or ${input.writerPhone.trim()}` : ""
         }.`;
 
-  return [identityLine, relationshipParagraph, factsParagraph, closingParagraph];
+  return [identityLine, relationshipParagraph, ...factsLines.map((line) => `Specific example from my own knowledge: ${line}`), closingParagraph];
 }
 
 export function declarationFor(input: LetterInput): { lines: string[]; caption: string } {
@@ -237,7 +253,7 @@ export function buildLetter(input: LetterInput): FormattedLetter {
     .split(/\n+/)
     .map((s) => s.trim())
     .filter(Boolean);
-  const aNum = input.applicantANumber?.trim() ? ` (A-Number: ${input.applicantANumber.trim().replace(/^A/i, "A-")})` : "";
+  const aNum = input.applicantANumber?.trim() ? ` (A-Number: ${input.applicantANumber.trim().replace(/^A-?/i, "A-")})` : "";
   const subjectLine = `Re: ${scenarioPurpose(input.scenario).noun} for ${input.applicantName.trim()}${aNum}`;
   const referenceLine = input.caseNumber.trim()
     ? `Case / Receipt Number: ${input.caseNumber.trim()}`

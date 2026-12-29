@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   BLANK_INPUT,
+  FAMILY_SAMPLE_EVENT,
+  FAMILY_SAMPLE_INPUT,
   DISCLAIMER,
   DRAFT_MARK,
   INPUT_ID_TO_KEY,
@@ -67,6 +69,28 @@ export function LetterBuilderTool({
     };
   }, [storageKey, defaultInput]);
 
+  useEffect(() => {
+    function onLoadFamilySample() {
+      if (timerRef.current) {
+        clearTimeout(timerRef.current);
+        timerRef.current = null;
+      }
+      historyRef.current.push(input);
+      const next: LetterInput = { ...FAMILY_SAMPLE_INPUT };
+      setInput(next);
+      setIsSample(true);
+      setErrors({});
+      setExportStatus("idle");
+      setExportKind("pdf");
+      setState("result");
+      setBuildCount((count) => count + 1);
+      persist(next);
+    }
+    window.addEventListener(FAMILY_SAMPLE_EVENT, onLoadFamilySample);
+    return () => window.removeEventListener(FAMILY_SAMPLE_EVENT, onLoadFamilySample);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [storageKey]);
+
   const s = strings as unknown as Record<string, unknown>;
   const L = (key: string, fallback: string) => (typeof s[key] === "string" && s[key] ? (s[key] as string) : fallback);
   const fieldErrors = (s.fieldErrors ?? {}) as Record<string, string>;
@@ -92,7 +116,7 @@ export function LetterBuilderTool({
       const nextErrors = { ...errors };
       delete nextErrors[id];
       setErrors(nextErrors);
-      if (state === "error") setState(buildCount === 0 ? "idle" : "result");
+      setState("result");
     }
   }
 

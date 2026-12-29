@@ -108,7 +108,7 @@
     {
       "id": "sample-and-preview",
       "title": "Inspect a complete sample layout",
-      "body": "Every section can be completed free with a live partial preview (opening and structure visible, lower half blurred, no free download), with no account required. The sample below is fictional and shows the level of concrete detail a paragraph can carry.",
+      "body": "Every section can be completed free with a live partial preview (opening and structure visible, lower half blurred, no free download), with no account required. The sample below is fictional and shows the level of concrete detail a paragraph can carry.\n\nThis immigration letter of support sample is fictional, so never submit its names or incidents as your own.",
       "items": [
         {
           "title": "Fictional sample sentence",
@@ -223,6 +223,18 @@
     {
       "question": "Does a marriage affidavit replace joint leases or bank records?",
       "answer": "A witness affidavit supplements documentary evidence; it does not replace primary records. The [USCIS Policy Manual](https://www.uscis.gov/policy-manual/volume-6-part-i-chapter-3) lists examples such as joint property ownership, a joint lease, commingled finances and birth certificates of children, alongside other evidence of a bona fide marriage."
+    },
+    {
+      "question": "What should a sample immigration letter of support for a family member include?",
+      "answer": "A family member immigration support letter should name the writer's U.S. status and relationship to the applicant, the applicant's full name and A-Number, how long and how the writer knows them, specific firsthand incidents with dates, places and actions, and a signed 28 U.S.C. § 1746 declaration. Use any sample immigration letter of support for a family member as a structure only, replacing every fictional detail with your own true memories."
+    },
+    {
+      "question": "How is an immigration support letter for a friend sample different from a family sample?",
+      "answer": "An immigration support letter for a friend sample shows how a non-relative witness writes from personal observation of a friendship, shared routines or a couple's relationship, whereas a family sample leans on kinship and family events witnessed across years. In either case, use the immigration letter of support sample to check structure, not to borrow someone else's facts."
+    },
+    {
+      "question": "Can I file the fictional Daniel Reyes family sample exactly as written?",
+      "answer": "No. Daniel Reyes, Maria Elena Lopez and the incidents on this page are a fictional example for formatting practice only, not legal advice or facts for a real filing. Load the preset in the builder, then replace every name, A-Number, date, place and memory with true firsthand information from your own life."
     }
   ],
   "schema": {
