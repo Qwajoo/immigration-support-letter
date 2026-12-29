@@ -12,7 +12,7 @@ An owner decision that relays your words reads `- date · intent — owner's wor
 - 2026-12-26 · 支付通道只使用 Waffo（pancake.waffo.ai），全站与代码严禁 Stripe；维持 $9.9 单份和 $19.9 五份打包的一次性买断，不做订阅；默认 28 U.S.C. § 1746，Notary Jurat 可选，避开 I-864/H-1B/EB-1A。 — owner's words: "本站支付通道确定使用 Waffo（pancake.waffo.ai），严禁使用 Stripe Checkout。后续 PRD、结账接口、订单表、定价页以及全部法律页（/privacy/、/terms/、/refund/、/cookies/）均须统一写 Waffo，不要出现任何 Stripe 字样。维持既定一次性买断定价不变：单份无水印 PDF + 可编辑 DOCX $9.9；全套 5 份家庭/证人信件打包 $19.9；严禁改成订阅制。" — why: 站长明确更正并要求直接并入当前调研和 PRD，不重启规划。 (from dijiang:turn_0a5bf878280042d7b1a8)
 
 ## Never do
-_(none yet)_
+- 2026-12-29 · Never request the freeFirstLaunch=false project-settings consent card again on this site; the owner explicitly declined it and asked for another approach. — why: Use site source/checkout wiring and post-release live-setup instead of the project-field consent card. (from dijiang:turn_28d29f62edb34479a390)
 
 ## Product decisions
 - 2026-12-29 · While freeFirstLaunch is set in lib/site-config.json, keep public pages free of Sign in (data-shipsite-google-login), /sign-in/, /account/ and data-shipsite-checkout controls and keep /pricing/ paid buttons as non-intera — why: Platform free-first rule explicitly overrides owner B1's request to turn on public sign-in/checkout in a repair, and QA/build-check enforce zero free-first residue; coordinator also reported /payments/live-setup returning free_first. (from run_0b4aa5d4-66a)
