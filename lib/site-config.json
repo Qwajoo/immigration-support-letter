@@ -1,6 +1,6 @@
 {
   "title": "Immigration Support Letter Maker — Free Preview",
-  "description": "Build a formal immigration support letter, affidavit or I-751 statement step by step. Preview the full watermarked letter free, then export clean PDF and DOCX.",
+  "description": "Build a formal immigration support letter, affidavit or I-751 statement step by step. Get a free partial preview (no free download), then export clean PDF and DOCX.",
   "brandName": "Immigration Support Letter",
   "domain": "immigrationsupportletter.com",
   "language": "en",
@@ -213,7 +213,7 @@
       "contentKey": "bona-fide-marriage-affidavit",
       "role": "tool_variant",
       "title": "Bona Fide Marriage Affidavit Builder for USCIS Witnesses",
-      "description": "Create a third-party bona fide marriage affidavit with guided witness questions, a free full watermarked preview, and optional clean PDF and DOCX export.",
+      "description": "Create a third-party bona fide marriage affidavit with guided witness questions, a free partial preview (no free download), and optional clean PDF and DOCX export.",
       "index": true,
       "navLabel": "Marriage affidavit",
       "lastModified": "2026-12-28",
