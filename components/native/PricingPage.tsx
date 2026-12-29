@@ -11,6 +11,7 @@ export function PricingPage() {
         <div className="page-head">
           <h1 className="page-h1">{content.h1}</h1>
           <p className="page-lead">{renderCopy(content.heroText)}</p>
+          <p className="last-updated-note">Last updated: <time dateTime="2026-12-29">December 29, 2026</time></p>
         </div>
         <section aria-labelledby="plans-heading" className="ss-section" style={{ paddingTop: 18 }}>
           <h2 id="plans-heading">One-time export options</h2>
