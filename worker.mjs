@@ -1,4 +1,5 @@
 import { handleShipsiteAuth } from "./lib/shipsite-auth.mjs";
+import { handleShipsiteRelay } from "./lib/shipsite-relay.mjs";
 import siteConfig from "./lib/site-config.json";
 import { verifyWebhook } from "@waffo/pancake-ts";
 // CSP script-src (CSP_SCRIPT_SRC wrangler var):
@@ -243,10 +244,221 @@ function cleanEventProps(raw, isProbe) {
   return out;
 }
 
+
+// --- Session fallbacks and shared Stripe fulfillment -------------------------
+function wantsJsonStrict(request) {
+  const accept = (request.headers.get("accept") || "").toLowerCase();
+  if (accept.includes("application/json")) return true;
+  if ((request.headers.get("x-requested-with") || "").toLowerCase() === "fetch") return true;
+  if ((request.headers.get("sec-fetch-mode") || "").toLowerCase() === "cors") return true;
+  if ((request.headers.get("content-type") || "").toLowerCase().includes("application/json")) return true;
+  return false;
+}
+
+function sessionJson(body, status = 200, extraHeaders) {
+  const headers = new Headers({
+    "Content-Type": "application/json; charset=utf-8",
+    "Cache-Control": "no-store",
+    "X-Content-Type-Options": "nosniff",
+    ...(extraHeaders || {}),
+  });
+  return new Response(JSON.stringify(body), { status, headers });
+}
+
+async function handleSessionMe(request, env) {
+  const token = readSessionToken(request);
+  if (!token || token.length < 6 || token.length > 256 || !env.DB) {
+    return sessionJson({ signedIn: false }, 401);
+  }
+  try {
+    const tokenHash = await sha256HexText(token);
+    let row = null;
+    try {
+      row = await env.DB.prepare("SELECT id, user_sub, user_email, expires_at FROM shipsite_sessions WHERE token_hash=? LIMIT 1").bind(tokenHash).first();
+    } catch {
+      row = await env.DB.prepare("SELECT id, user_sub, user_email, expires_at FROM sessions WHERE token_hash=? LIMIT 1").bind(tokenHash).first();
+    }
+    if (!row) return sessionJson({ signedIn: false }, 401);
+    const rawExp = row.expires_at;
+    let expMs = typeof rawExp === "number" ? rawExp : Date.parse(String(rawExp || ""));
+    if (typeof rawExp === "number" && expMs < 1e12) expMs *= 1000;
+    if (!Number.isFinite(expMs) || expMs <= Date.now()) return sessionJson({ signedIn: false }, 401);
+
+    let name = null, picture = null;
+    if (row.user_sub) {
+      for (const table of ["shipsite_identities", "shipsite_auth_identities", "shipsite_bridge_identities"]) {
+        try {
+          const identity = await env.DB.prepare(`SELECT name, picture FROM ${table} WHERE user_sub=? LIMIT 1`).bind(row.user_sub).first();
+          if (identity) { name = identity.name || null; picture = identity.picture || null; break; }
+        } catch {}
+      }
+    }
+    let plan = "free", subscription = false;
+    try {
+      const p = await env.DB.prepare("SELECT tier FROM shipsite_plans WHERE client_ref=? AND status='active' ORDER BY current_period_end DESC LIMIT 1").bind(row.id).first();
+      if (p && typeof p.tier === "string" && p.tier && p.tier !== "free") { plan = p.tier; subscription = true; }
+    } catch {}
+    return sessionJson({ signedIn: true, user: { email: row.user_email || "", name, picture }, plan, subscription }, 200);
+  } catch {
+    return sessionJson({ signedIn: false }, 401);
+  }
+}
+
+async function handleSessionLogout(request, env) {
+  const token = readSessionToken(request);
+  if (token && env.DB) {
+    try {
+      const tokenHash = await sha256HexText(token);
+      try {
+        await env.DB.prepare("DELETE FROM shipsite_sessions WHERE token_hash=?").bind(tokenHash).run();
+      } catch {
+        await env.DB.prepare("DELETE FROM sessions WHERE token_hash=?").bind(tokenHash).run();
+      }
+    } catch {}
+  }
+  const headers = new Headers({ "Cache-Control": "no-store", Pragma: "no-cache" });
+  const secure = new URL(request.url).protocol === "https:" ? "; Secure" : "";
+  headers.append("Set-Cookie", `shipsite_session=; Path=/; Max-Age=0${secure}; HttpOnly; SameSite=Lax`);
+  headers.append("Set-Cookie", `shipsite_session_hint=; Path=/; Max-Age=0${secure}; SameSite=Lax`);
+  if (wantsJsonStrict(request)) {
+    headers.set("Content-Type", "application/json; charset=utf-8");
+    return new Response(JSON.stringify({ ok: true }), { status: 200, headers });
+  }
+  headers.set("Location", new URL(request.url).origin + "/");
+  return new Response(null, { status: 303, headers });
+}
+
+// Fallback only: runs when handleShipsiteAuth returned null (broker unbound).
+// Never creates a session and never falls back on a broker error.
+function directGoogleFallback(request, env, path) {
+  const origin = new URL(request.url).origin;
+  if (path === "/api/auth/config") {
+    return sessionJson({ sign_in_ready: false, unified_broker: false, error: "google_auth_not_configured" }, 200);
+  }
+  if (wantsJsonStrict(request)) {
+    return sessionJson({ error: "google_auth_not_configured" }, 409);
+  }
+  return new Response(null, {
+    status: 302,
+    headers: { Location: origin + "/?sign_in=google_auth_not_configured", "Cache-Control": "no-store" },
+  });
+}
+
+const APPROVED_ONE_TIME_PLANS = {"single":{"amountCents":990,"credits":1},"family-5":{"amountCents":1990,"credits":5}};
+
+async function ensureStripeDedupeTable(db) {
+  await db.prepare(`CREATE TABLE IF NOT EXISTS shipsite_stripe_events (
+    event_id TEXT PRIMARY KEY,
+    order_key TEXT NOT NULL,
+    event_type TEXT NOT NULL,
+    granted INTEGER NOT NULL DEFAULT 0,
+    created_at_ms INTEGER NOT NULL
+  )`).run();
+}
+
+// Shared Stripe fulfillment for an ALREADY VERIFIED Stripe event (relay calls
+// this after HMAC verification). Never checks Stripe-Signature or
+// OWNER_RELAY_SECRET here. Dedupes by Stripe event id and business order key,
+// verifies project tag, paid status, one-time period, currency and amount,
+// and never grants access while public sales are disabled.
+export async function fulfillStripeEvent(event, env) {
+  if (!event || typeof event !== "object" || !env?.DB) return false;
+  const type = String(event.type || "");
+  const projectId = env.SHIPSITE_PROJECT_ID || "prj_e3615f2b-8e7";
+
+  if (type !== "checkout.session.completed" && type !== "checkout.session.async_payment_succeeded") {
+    await ensureStripeDedupeTable(env.DB);
+    await env.DB.prepare("INSERT OR IGNORE INTO shipsite_stripe_events (event_id,order_key,event_type,granted,created_at_ms) VALUES (?,?,?,?,?)")
+      .bind(String(event.id || crypto.randomUUID()), "", type, 0, Date.now()).run();
+    return { received: true, ignored: true };
+  }
+
+  const session = event.data?.object;
+  if (!session || typeof session !== "object" || typeof session.id !== "string" || !session.id) return false;
+  if (session.object !== undefined && session.object !== "checkout.session") return false;
+  if (session.livemode !== undefined && event.livemode !== undefined && session.livemode !== event.livemode) return false;
+  const metadata = session.metadata && typeof session.metadata === "object" ? session.metadata : {};
+  const taggedProject = metadata.shipsite_project_id;
+  if (taggedProject != null && taggedProject !== "" && String(taggedProject) !== projectId) return false;
+
+  if (session.payment_status === "unpaid" || session.payment_status === "pending") {
+    return { received: true, pending: true };
+  }
+  if (session.payment_status !== "paid") return false;
+
+  const tierId = String(metadata.shipsite_tier_id || metadata.tier_id || metadata.plan || "");
+  const approved = APPROVED_ONE_TIME_PLANS[tierId];
+  if (!approved) return false; // unknown_plan
+
+  if (session.mode !== undefined && session.mode !== "payment") return false; // wrong_interval (no subscriptions)
+  for (const key of ["interval", "billing_period", "period"]) {
+    const val = metadata[key];
+    if (val != null && val !== "" && !["once", "one_time", "payment"].includes(String(val))) return false;
+  }
+
+  if (typeof session.amount_total !== "number" || !Number.isFinite(session.amount_total)) return false; // missing_price
+  if (String(session.currency || "").toLowerCase() !== "usd" || session.amount_total !== approved.amountCents) return false;
+
+  const orderKey = String(metadata.order_id || metadata.shipsite_order_id || session.client_reference_id || session.id || "");
+  if (!orderKey) return false;
+  const buyerKey = String(metadata.user_sub || metadata.buyer_id || session.customer_email || session.customer_details?.email || orderKey);
+
+  await ensureStripeDedupeTable(env.DB);
+  const seen = await env.DB.prepare("SELECT event_id FROM shipsite_stripe_events WHERE event_id=? LIMIT 1").bind(String(event.id || "")).first();
+  if (seen) return { received: true, duplicate: true };
+  const grantedBefore = await env.DB.prepare("SELECT event_id FROM shipsite_stripe_events WHERE order_key=? AND granted=1 LIMIT 1").bind(orderKey).first();
+  if (grantedBefore) {
+    await env.DB.prepare("INSERT OR IGNORE INTO shipsite_stripe_events (event_id,order_key,event_type,granted,created_at_ms) VALUES (?,?,?,?,?)")
+      .bind(String(event.id || crypto.randomUUID()), orderKey, type, 0, Date.now()).run();
+    return { received: true, duplicate: true };
+  }
+
+  // Sales are closed on this site (publicSalesAllowed=false): record the
+  // dedupe receipt only and never mint credits from a disabled channel.
+  if (siteConfig?.publicSalesAllowed !== true) {
+    await env.DB.prepare("INSERT OR IGNORE INTO shipsite_stripe_events (event_id,order_key,event_type,granted,created_at_ms) VALUES (?,?,?,?,?)")
+      .bind(String(event.id || crypto.randomUUID()), orderKey, type, 0, Date.now()).run();
+    return { received: true, granted: false, salesClosed: true };
+  }
+
+  const now = Date.now();
+  const stmts = [
+    env.DB.prepare("INSERT OR IGNORE INTO export_credits (id,buyer_id,order_id,credits_total,credits_remaining,created_at) VALUES (?,?,?,?,?,?)")
+      .bind(crypto.randomUUID(), buyerKey, orderKey, approved.credits, approved.credits, now),
+    env.DB.prepare("INSERT OR IGNORE INTO shipsite_stripe_events (event_id,order_key,event_type,granted,created_at_ms) VALUES (?,?,?,?,?)")
+      .bind(String(event.id || crypto.randomUUID()), orderKey, type, 1, now),
+  ];
+  if (typeof env.DB.batch === "function") {
+    await env.DB.batch(stmts);
+  } else {
+    for (const s of stmts) await s.run();
+  }
+  return { received: true, granted: true };
+}
+
+function withApiSecurityHeaders(response, env) {
+  const headers = new Headers(response.headers);
+  if (!headers.has("X-Content-Type-Options")) headers.set("X-Content-Type-Options", "nosniff");
+  if (env?.SHIPSITE_ENVIRONMENT !== "production") headers.set("X-Robots-Tag", "noindex, nofollow");
+  if (!headers.has("Strict-Transport-Security")) headers.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+  return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+}
+
 async function handleApi(request, env, ctx) {
   const url = new URL(request.url);
   const path = url.pathname.replace(/\/+$/, "");
-  if (path.startsWith("/api/auth")) return handleShipsiteAuth(request, env, { ctx });
+  if (path === "/api/auth/me" && (request.method === "GET" || request.method === "HEAD")) {
+    // Fallback session reader for the platform auth module's shipsite_sessions
+    // table, served only when handleShipsiteAuth returned null (broker unbound).
+    return handleSessionMe(request, env);
+  }
+  if (path === "/api/auth/logout") {
+    return handleSessionLogout(request, env);
+  }
+  if (path === "/api/auth/config" || path === "/api/auth/google/start" || path === "/api/auth/google/callback") {
+    return directGoogleFallback(request, env, path);
+  }
+  if (path.startsWith("/api/auth/")) return jsonResponse({ error: "not_found" }, 404);
   if (path === "/api/pay/status") {
     const key = env.WAFFO_PRIVATE_KEY || env.WAFFO_API_KEY || "";
     return jsonResponse({ keysBound: Boolean(key), mode: key ? "live" : "setup", project: env.SHIPSITE_PROJECT_ID, products: [] });
@@ -331,7 +543,16 @@ async function handleApi(request, env, ctx) {
 
 export default {
   async fetch(request, env, ctx) {
-    if (new URL(request.url).pathname.startsWith("/api/")) return handleApi(request, env, ctx);
+    const authResponse = await handleShipsiteAuth(request, env, { projectId: env.SHIPSITE_PROJECT_ID });
+    if (authResponse) return withApiSecurityHeaders(authResponse, env);
+
+    const relayResponse = await handleShipsiteRelay(request, env, {
+      projectId: env.SHIPSITE_PROJECT_ID,
+      fulfill: (event, e) => fulfillStripeEvent(event, e),
+    });
+    if (relayResponse) return withApiSecurityHeaders(relayResponse, env);
+
+    if (new URL(request.url).pathname.startsWith("/api/")) return withApiSecurityHeaders(await handleApi(request, env, ctx), env);
     const secureUrl = httpsRedirectFor(request.url);
     if (secureUrl) return new Response(null, { status: httpsRedirectStatus(request.method), headers: { Location: secureUrl, "Cache-Control": "public, max-age=3600" } });
     const canonical = publicHostRedirect(request, env);
