@@ -521,7 +521,7 @@ export function LetterBuilderTool({
             <p className="export-status" role="status" aria-live="polite">
               {exportStatus === "done" ? L("downloadStartedLabel", "Your download has started.") : exportStatus === "error" ? L("exportErrorLabel", "Export failed. Your letter is unchanged — try again.") : unlocked ? "Clean PDF and editable DOCX export unlocked." : "Free partial preview (no free download)."}
             </p>
-            <div className="unlock-note">
+            <div className="unlock-note" data-shipsite-paywall="" data-shipsite-moment="preview" data-shipsite-offer="single-letter">
               <p>{L("paidNotice", "Clean PDF + editable DOCX: $9.90 one-time for 1 letter, or $19.90 one-time for a 5-letter pack. Checkout is in preparation while store review is pending — nothing is charged today.")}</p>
             </div>
           </div>
