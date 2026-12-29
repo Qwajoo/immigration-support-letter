@@ -8,6 +8,7 @@ One line per entry: `- date · what — why: reason (from where)`.
 An owner decision that relays your words reads `- date · intent — owner's words: "…" — examples, not rules: … — why: …`: your words kept verbatim, the intent in one sentence, and what you named only as an example.
 
 ## Owner decisions
+- 2026-12-29 · 首页外链锚文本强制品牌词（brand）与长尾变体（keyword_variant），禁止追加 exact 匹配锚文本（2026-12-29，首asel页13条外链100% exact 后的纠偏） — owner's words: "后续所有首页外链强制切向品牌词（brand）与长尾变体词（keyword_variant），停止继续追加 exact 锚文本。" (from dijiang:turn_41bb9c5675b142ec9a9e)
 - 2026-12-26 · 支付通道只使用 Waffo（pancake.waffo.ai），全站与代码严禁 Stripe；维持 $9.9 单份和 $19.9 五份打包的一次性买断，不做订阅；默认 28 U.S.C. § 1746，Notary Jurat 可选，避开 I-864/H-1B/EB-1A。 — owner's words: "本站支付通道确定使用 Waffo（pancake.waffo.ai），严禁使用 Stripe Checkout。后续 PRD、结账接口、订单表、定价页以及全部法律页（/privacy/、/terms/、/refund/、/cookies/）均须统一写 Waffo，不要出现任何 Stripe 字样。维持既定一次性买断定价不变：单份无水印 PDF + 可编辑 DOCX $9.9；全套 5 份家庭/证人信件打包 $19.9；严禁改成订阅制。" — why: 站长明确更正并要求直接并入当前调研和 PRD，不重启规划。 (from dijiang:turn_0a5bf878280042d7b1a8)
 
 ## Never do

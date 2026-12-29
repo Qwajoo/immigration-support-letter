@@ -27,7 +27,7 @@ export function PricingPage() {
               </ul>
               <a href="/#tool" className="secondary-link">Open the free builder</a>
             </div>
-            <div className="plan-card featured">
+            <div className="plan-card featured" data-shipsite-paywall="" data-shipsite-moment="page" data-shipsite-offer="single-letter">
               <p className="plan-name">Single Letter</p>
               <p className="plan-price">$9.90</p>
               <p className="plan-period">One-time payment · not a subscription</p>
@@ -36,9 +36,9 @@ export function PricingPage() {
                 <li>1 unlocked letter credit on your device</li>
                 <li>Keep editing your draft locally</li>
               </ul>
-              <button type="button" className="plan-disabled-btn" disabled>Checkout in preparation</button>
+              <span className="plan-disabled-btn">Coming soon</span>
             </div>
-            <div className="plan-card">
+            <div className="plan-card" data-shipsite-paywall="" data-shipsite-moment="page" data-shipsite-offer="five-letter-pack">
               <p className="plan-name">5-Letter Pack</p>
               <p className="plan-price">$19.90</p>
               <p className="plan-period">5 export credits · never expire</p>
@@ -47,7 +47,7 @@ export function PricingPage() {
                 <li>Best for family and witness letter sets</li>
                 <li>Same live preview before any purchase</li>
               </ul>
-              <button type="button" className="plan-disabled-btn" disabled>Checkout in preparation</button>
+              <span className="plan-disabled-btn">Coming soon</span>
             </div>
           </div>
           <p className="review-note">
