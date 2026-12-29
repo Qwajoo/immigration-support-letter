@@ -36,7 +36,7 @@ export function PricingPage() {
                 <li>1 unlocked letter credit on your device</li>
                 <li>Keep editing your draft locally</li>
               </ul>
-              <button type="button" className="plan-disabled-btn" disabled>Checkout in preparation</button>
+              <span className="plan-disabled-btn">Coming soon</span>
             </div>
             <div className="plan-card">
               <p className="plan-name">5-Letter Pack</p>
@@ -47,7 +47,7 @@ export function PricingPage() {
                 <li>Best for family and witness letter sets</li>
                 <li>Same live preview before any purchase</li>
               </ul>
-              <button type="button" className="plan-disabled-btn" disabled>Checkout in preparation</button>
+              <span className="plan-disabled-btn">Coming soon</span>
             </div>
           </div>
           <p className="review-note">
