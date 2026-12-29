@@ -1,6 +1,6 @@
 {
   "title": "Bona Fide Marriage Affidavit Builder for USCIS Witnesses",
-  "description": "Create a third-party bona fide marriage affidavit with guided witness questions, a free full watermarked preview, and optional clean PDF and DOCX export.",
+  "description": "Create a third-party bona fide marriage affidavit with guided witness questions, a free partial preview (no free download), and optional clean PDF and DOCX export.",
   "h1": "Bona Fide Marriage Affidavit Builder for Friends and Family Witnesses",
   "heroText": "Write a first-person bona fide marriage affidavit as someone who knows both spouses, using guided questions instead of blank-page formatting. Answer in your browser and watch your formal affidavit assemble itself right here.",
   "ctas": [
@@ -13,7 +13,7 @@
     {
       "id": "builder",
       "title": "Third-Party Witness Preset, Assembled Automatically",
-      "body": "The builder above is preset for a bona fide marriage affidavit written by a third-party witness — a friend or family member writing about the couple, not either spouse writing about themselves. You answer step-by-step prompts in plain language, and the browser-based generator arranges your answers into formal affidavit paragraphs, headings, and a signature block. There is no manual layout work and no separate text editor to wrestle with.\n\nChanging the witness's identity details, relationship descriptions, or observed events updates the assembled affidavit and its live default preview automatically. Drafting and inspecting the complete watermarked page happen right on this screen.",
+      "body": "The builder above is preset for a bona fide marriage affidavit written by a third-party witness — a friend or family member writing about the couple, not either spouse writing about themselves. You answer step-by-step prompts in plain language, and the browser-based generator arranges your answers into formal affidavit paragraphs, headings, and a signature block. There is no manual layout work and no separate text editor to wrestle with.\n\nChanging the witness's identity details, relationship descriptions, or observed events updates the assembled affidavit and its live default preview automatically. Drafting and inspecting the free partial preview happen right on this screen: you can read the opening and structure while the lower half stays blurred.",
       "items": [
         {
           "title": "Preset wording with your facts",
@@ -95,8 +95,8 @@
     },
     {
       "id": "export-explanation",
-      "title": "Full Watermarked Preview and Clean Export",
-      "body": "Drafting and viewing the full watermarked affidavit are free — you see the entire formatted document, not a cut-off excerpt, before deciding anything. Clean PDF and editable DOCX files without a watermark are unlocked after a verified one-time payment; there is no subscription. Visit [pricing](/pricing/) to compare the single-letter and multi-letter options.\n\nThe PDF is set up on US Letter pages with the signature block ready for signing. The DOCX gives you an editable copy so you can make small wording adjustments on your own device after downloading, re-check the printed page, and sign it before the couple submits it with their evidence."
+      "title": "Free Partial Preview and Clean Export",
+      "body": "Drafting is free, with a free partial preview and no free download: you can read the opening and structure while the lower half is blurred, rather than seeing the entire unblurred document. Pay $9.90 once for 1 clean watermark-free PDF + editable DOCX, or $19.90 once for 5 letters, after a verified one-time payment; there is no subscription. Visit [pricing](/pricing/) to compare the single-letter and multi-letter options.\n\nThe PDF is set up on US Letter pages with the signature block ready for signing. The DOCX gives you an editable copy so you can make small wording adjustments on your own device after downloading, re-check the printed page, and sign it before the couple submits it with their evidence."
     },
     {
       "id": "start-building",
