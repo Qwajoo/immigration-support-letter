@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { siteConfig, type SiteConfig } from "@/lib/site-config";
 import { uiStringsFor } from "@/lib/ui-strings";
 import { DISCLAIMER } from "@/lib/letter-engine";
+import { AccountArea } from "@/components/AccountArea";
 
 const ui = uiStringsFor("en");
 
@@ -32,6 +33,7 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
         </nav>
         <div className="site-header-actions">
           <a className="site-header-cta" href="/#tool">Build a letter</a>
+          <AccountArea />
           <button
             type="button"
             className="site-menu-btn"
@@ -53,6 +55,7 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
           ))}
           <a href="/contact/" aria-current={path === "/contact/" ? "page" : undefined}>Contact</a>
           <a href="/#tool">Build a letter</a>
+          <AccountArea layout="list" />
         </nav>
       )}
     </header>

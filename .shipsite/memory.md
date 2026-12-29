@@ -15,7 +15,7 @@ An owner decision that relays your words reads `- date · intent — owner's wor
 _(none yet)_
 
 ## Product decisions
-_(none yet)_
+- 2026-12-29 · While freeFirstLaunch is set in lib/site-config.json, keep public pages free of Sign in (data-shipsite-google-login), /sign-in/, /account/ and data-shipsite-checkout controls and keep /pricing/ paid buttons as non-intera — why: Platform free-first rule explicitly overrides owner B1's request to turn on public sign-in/checkout in a repair, and QA/build-check enforce zero free-first residue; coordinator also reported /payments/live-setup returning free_first. (from run_0b4aa5d4-66a)
 
 ## Open issues
 _(none yet)_

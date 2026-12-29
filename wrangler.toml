@@ -22,6 +22,7 @@ binding = "CF_VERSION_METADATA"
 NEXT_PUBLIC_SITE_URL = "https://prj-e3615f2b-8e7-immigration-sup.shipsite-preview.dev"
 SHIPSITE_ENVIRONMENT = "production"
 SHIPSITE_PROJECT_ID = "prj_e3615f2b-8e7"
+WAFFO_STORE_ID = "STO_0tYIWAKvxoQKMGlaeQ2uZR"
 
 [[d1_databases]]
 binding = "DB"
@@ -48,6 +49,7 @@ binding = "CF_VERSION_METADATA"
 NEXT_PUBLIC_SITE_URL = "https://prj-e3615f2b-8e7-immigration-sup.shipsite-preview.dev"
 SHIPSITE_ENVIRONMENT = "preview"
 SHIPSITE_PROJECT_ID = "prj_e3615f2b-8e7"
+WAFFO_STORE_ID = "STO_0tYIWAKvxoQKMGlaeQ2uZR"
 
 [[env.preview.d1_databases]]
 binding = "DB"
@@ -74,6 +76,7 @@ binding = "CF_VERSION_METADATA"
 NEXT_PUBLIC_SITE_URL = "https://prj-e3615f2b-8e7-immigration-sup.shipsite-preview.dev"
 SHIPSITE_ENVIRONMENT = "production"
 SHIPSITE_PROJECT_ID = "prj_e3615f2b-8e7"
+WAFFO_STORE_ID = "STO_0tYIWAKvxoQKMGlaeQ2uZR"
 
 [[env.production.d1_databases]]
 binding = "DB"

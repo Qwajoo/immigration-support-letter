@@ -36,7 +36,7 @@ export function PricingPage() {
                 <li>1 unlocked letter credit on your device</li>
                 <li>Keep editing your draft locally</li>
               </ul>
-              <span className="plan-disabled-btn">Coming soon</span>
+              <a href="/api/pay/checkout?plan=single" data-shipsite-checkout data-product="single" data-shipsite-cta className="plan-cta">Buy the single letter — $9.90</a>
             </div>
             <div className="plan-card" data-shipsite-paywall="" data-shipsite-moment="page" data-shipsite-offer="five-letter-pack">
               <p className="plan-name">5-Letter Pack</p>
@@ -47,7 +47,7 @@ export function PricingPage() {
                 <li>Best for family and witness letter sets</li>
                 <li>Same live preview before any purchase</li>
               </ul>
-              <span className="plan-disabled-btn">Coming soon</span>
+              <a href="/api/pay/checkout?plan=family-5" data-shipsite-checkout data-product="family-5" data-shipsite-cta className="plan-cta">Buy the 5-letter pack — $19.90</a>
             </div>
           </div>
           <p className="review-note">
