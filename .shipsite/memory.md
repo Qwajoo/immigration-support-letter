@@ -18,7 +18,7 @@ An owner decision that relays your words reads `- date · intent — owner's wor
 - 2026-12-29 · While freeFirstLaunch is set in lib/site-config.json, keep public pages free of Sign in (data-shipsite-google-login), /sign-in/, /account/ and data-shipsite-checkout controls and keep /pricing/ paid buttons as non-intera — why: Platform free-first rule explicitly overrides owner B1's request to turn on public sign-in/checkout in a repair, and QA/build-check enforce zero free-first residue; coordinator also reported /payments/live-setup returning free_first. (from run_0b4aa5d4-66a)
 
 ## Open issues
-_(none yet)_
+- 2026-12-30 · QA keeps finding: semantic:backend:visitor-link:/api/pay/checkout?plan=single:the link "Buy the single letter — $9.90" to /api/pay/checkout?plan=single on /pricing/ answers HTTP 503 application/json {"error":"api_key_mis — why: it blocked 2 QA rounds; fix its cause, and check an earlier fix did not bring it back [seen 2×] (from run_1abe8139-770-infra-qa)
 
 ## Lessons
 - 2026-12-29 · app/frame.css and components/ShipsitePlanAction.tsx are read-only platform kit files (edits refused); header button contrast must be fixed in components/AccountArea.tsx look styles (look.signIn is shared by retry-config, — why: Re-discovered across turns 1-4 while fixing B4-B21 contrast and investigating B3 Waffo checkout; avoiding these traps saves turns for B1-B3 checkout readiness gating and Waffo bindings still open. (from run_159f9a61-277)
