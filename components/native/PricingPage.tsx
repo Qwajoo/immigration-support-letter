@@ -3,6 +3,7 @@ import { renderCopy } from "./ContentSections";
 import content from "@/content/pricing.json";
 import { SiteShell } from "@/components/site/SiteShell";
 import { ContentSection, FaqSection } from "./ContentSections";
+import { CheckoutNotice } from "./CheckoutNotice";
 
 export function PricingPage() {
   return (
@@ -50,8 +51,9 @@ export function PricingPage() {
               <a href="/api/pay/checkout?plan=family-5" data-shipsite-checkout data-product="family-5" data-shipsite-cta className="plan-cta">Buy the 5-letter pack — $19.90</a>
             </div>
           </div>
+          <CheckoutNotice />
           <p className="review-note">
-            Paid export is sold through Waffo (pancake.waffo.ai) as a one-time purchase, never a subscription. Checkout is not open yet while payment merchant review is pending: nothing is charged today, and no free trial of clean exports is offered because the free tier is a partial preview only and includes no download.
+            Paid export is sold through Waffo (pancake.waffo.ai) as a one-time purchase, never a subscription. If online payment is temporarily unavailable when you try to check out, nothing is charged and you can keep using the free builder. No free trial of clean exports is offered because the free tier is a partial preview only and includes no download.
           </p>
         </section>
       </div>
