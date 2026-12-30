@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CheckoutGate, CheckoutNotice } from "./CheckoutGate";
 import { renderCopy } from "./ContentSections";
 import content from "@/content/pricing.json";
 import { SiteShell } from "@/components/site/SiteShell";
@@ -12,6 +13,7 @@ export function PricingPage() {
           <h1 className="page-h1">{content.h1}</h1>
           <p className="page-lead">{renderCopy(content.heroText)}</p>
           <p className="last-updated-note">Last updated: <time dateTime="2026-12-29">December 29, 2026</time></p>
+          <CheckoutNotice />
         </div>
         <section aria-labelledby="plans-heading" className="ss-section" style={{ paddingTop: 18 }}>
           <h2 id="plans-heading">One-time export options</h2>
@@ -36,7 +38,7 @@ export function PricingPage() {
                 <li>1 unlocked letter credit on your device</li>
                 <li>Keep editing your draft locally</li>
               </ul>
-              <a href="/api/pay/checkout?plan=single" data-shipsite-checkout data-product="single" data-shipsite-cta className="plan-cta">Buy the single letter — $9.90</a>
+              <CheckoutGate plan="single" label="Buy the single letter — $9.90" soonLabel="Coming soon — checkout not open yet" />
             </div>
             <div className="plan-card" data-shipsite-paywall="" data-shipsite-moment="page" data-shipsite-offer="five-letter-pack">
               <p className="plan-name">5-Letter Pack</p>
@@ -47,7 +49,7 @@ export function PricingPage() {
                 <li>Best for family and witness letter sets</li>
                 <li>Same live preview before any purchase</li>
               </ul>
-              <a href="/api/pay/checkout?plan=family-5" data-shipsite-checkout data-product="family-5" data-shipsite-cta className="plan-cta">Buy the 5-letter pack — $19.90</a>
+              <CheckoutGate plan="family-5" label="Buy the 5-letter pack — $19.90" soonLabel="Coming soon — checkout not open yet" />
             </div>
           </div>
           <p className="review-note">

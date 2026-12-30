@@ -381,13 +381,25 @@ function payJson(body, status = 200, setCookie = null) {
   return new Response(JSON.stringify(body), { status, headers });
 }
 
+// A checkout failure reached by a visitor clicking a link must give a page,
+// never a raw JSON error. Browser navigations are redirected to a plain-words
+// notice on /pricing/; the page's own fetch calls keep the JSON answer.
+function payError(request, url, body, status) {
+  const accept = request.headers.get("accept") || "";
+  const navigate = request.headers.get("sec-fetch-mode") === "navigate" || accept.includes("text/html");
+  if (request.method === "GET" && navigate) {
+    return Response.redirect(`${url.origin}/pricing/?checkout=unavailable`, 303);
+  }
+  return payJson(body, status);
+}
+
 async function payCheckout(request, env) {
-  if (siteConfig.publicSalesAllowed !== true) return payJson({ ok: false, error: "sales_closed" }, 403);
+  const url = new URL(request.url);
+  if (siteConfig.publicSalesAllowed !== true) return payError(request, url, { ok: false, error: "sales_closed" }, 403);
   const provider = payProvider(env);
   if (!provider || !env.WAFFO_STORE_ID || !env.SHIPSITE_PROJECT_ID || !env.DB) {
-    return payJson({ ok: false, error: "api_key_missing" }, 503);
+    return payError(request, url, { ok: false, error: "api_key_missing" }, 503);
   }
-  const url = new URL(request.url);
   let raw = {};
   if (request.method === "GET") {
     raw = { plan: url.searchParams.get("plan"), amountCents: url.searchParams.get("amountCents") };
@@ -395,9 +407,9 @@ async function payCheckout(request, env) {
     try { raw = await request.json(); } catch { raw = {}; }
   }
   const tier = resolveTier({ tierId: raw.plan, amountCents: raw.amountCents, amountRequired: true });
-  if (!tier.ok) return payJson({ ok: false, error: tier.code }, tier.status);
+  if (!tier.ok) return payError(request, url, { ok: false, error: tier.code }, tier.status);
   const productId = payProductFor(env, tier.tier.tierId);
-  if (!productId) return payJson({ ok: false, error: "product_not_mapped" }, 503);
+  if (!productId) return payError(request, url, { ok: false, error: "product_not_mapped" }, 503);
 
   // Bind the order to a stable buyer session before the redirect.
   let token = parseCookies(request.headers.get("cookie"))[BUYER_COOKIE];
@@ -444,7 +456,7 @@ async function payCheckout(request, env) {
     });
   } catch (err) {
     await store.updateOrder(orderId, { status: "checkout_failed", updated_at: Date.now() });
-    return payJson({ ok: false, error: "checkout_failed" }, 502);
+    return payError(request, url, { ok: false, error: "checkout_failed" }, 502);
   }
   await store.updateOrder(orderId, {
     provider_session_id: session.sessionId || null,
