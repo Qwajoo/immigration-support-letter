@@ -243,7 +243,7 @@ export function declarationFor(input: LetterInput): { lines: string[]; caption: 
   if (input.destination === "United States" || !input.destination) {
     if (input.signingLocation === "Outside the United States") {
       return {
-        caption: "28 U.S.C. § 1746(b) unsworn declaration — executed abroad",
+        caption: "28 U.S.C. § 1746(1) unsworn declaration — executed abroad",
         lines: [
           DECLARATION_OUTSIDE_US,
           `Date: ${dateLabel}`,
