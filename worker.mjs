@@ -540,7 +540,16 @@ async function handleApi(request, env, ctx) {
     try {
       if (payConfig.merchantId && payConfig.privateKey) payProvider = makeProvider(payConfig);
     } catch { payProvider = null; }
-    const deps = { env, store: payStore, provider: payProvider, request, ctx };
+    const deps = {
+      env, store: payStore, provider: payProvider, request, ctx,
+      requireUser: async (req) => {
+        try {
+          const res = await handleSessionMe(req, env);
+          const data = await res.json();
+          return data.user || data;
+        } catch { return null; }
+      },
+    };
     if (path === "/api/pay/checkout") return handlePayCheckout(deps);
     if (path === "/api/pay/plan" && (request.method === "GET" || request.method === "HEAD")) return handlePayPlan(deps);
     if (path === "/api/pay/return" && (request.method === "GET" || request.method === "HEAD")) return handlePayReturn(deps);
