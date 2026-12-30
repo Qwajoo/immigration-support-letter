@@ -2,6 +2,11 @@ import { handleShipsiteAuth } from "./lib/shipsite-auth.mjs";
 import { handleShipsiteRelay } from "./lib/shipsite-relay.mjs";
 import siteConfig from "./lib/site-config.json";
 import { verifyWebhook } from "@waffo/pancake-ts";
+import {
+  handlePayStatus, handlePayPlan, handlePayCheckout, handlePayReturn, handlePayWebhook,
+  payConfigFromEnv, makeProvider,
+} from "./lib/waffo-routes.mjs";
+import { createD1Store } from "./lib/waffo-orders.mjs";
 // CSP script-src (CSP_SCRIPT_SRC wrangler var):
 //   unset / anything else -> no script-src of either kind (the default). The
 //                            enforced header still carries base-uri,
@@ -459,9 +464,8 @@ async function handleApi(request, env, ctx) {
     return directGoogleFallback(request, env, path);
   }
   if (path.startsWith("/api/auth/")) return jsonResponse({ error: "not_found" }, 404);
-  if (path === "/api/pay/status") {
-    const key = env.WAFFO_PRIVATE_KEY || env.WAFFO_API_KEY || "";
-    return jsonResponse({ keysBound: Boolean(key), mode: key ? "live" : "setup", project: env.SHIPSITE_PROJECT_ID, products: [] });
+  if (path === "/api/pay/status" && (request.method === "GET" || request.method === "HEAD")) {
+    return handlePayStatus({ env });
   }
   if ((path === "/api/contact" || path === "/api/_site/contact") && request.method === "POST") {
     let body;
@@ -529,14 +533,18 @@ async function handleApi(request, env, ctx) {
     }
     return jsonResponse({ ok: true }, 202);
   }
-  if (path === "/api/pay/checkout") {
-    return jsonResponse({ error: "checkout_not_open" }, 503);
-  }
-  if (path === "/api/pay/webhook" && request.method === "POST") {
-    const raw = await request.text();
-    const sig = request.headers.get("x-waffo-signature") || request.headers.get("x-signature") || "";
-    try { verifyWebhook(raw, sig); } catch { return jsonResponse({ error: "invalid_signature" }, 400); }
-    return jsonResponse({ ok: true });
+  if (path.startsWith("/api/pay/")) {
+    const payStore = env.DB ? createD1Store(env.DB) : null;
+    const payConfig = payConfigFromEnv(env);
+    let payProvider = null;
+    try {
+      if (payConfig.merchantId && payConfig.privateKey) payProvider = makeProvider(payConfig);
+    } catch { payProvider = null; }
+    const deps = { env, store: payStore, provider: payProvider, request, ctx };
+    if (path === "/api/pay/checkout") return handlePayCheckout(deps);
+    if (path === "/api/pay/plan" && (request.method === "GET" || request.method === "HEAD")) return handlePayPlan(deps);
+    if (path === "/api/pay/return" && (request.method === "GET" || request.method === "HEAD")) return handlePayReturn(deps);
+    if (path === "/api/pay/webhook" && request.method === "POST") return handlePayWebhook(deps);
   }
   return jsonResponse({ error: "not_found" }, 404);
 }

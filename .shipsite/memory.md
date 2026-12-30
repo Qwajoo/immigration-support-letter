@@ -21,4 +21,5 @@ An owner decision that relays your words reads `- date · intent — owner's wor
 _(none yet)_
 
 ## Lessons
+- 2026-12-29 · app/frame.css and components/ShipsitePlanAction.tsx are read-only platform kit files (edits refused); header button contrast must be fixed in components/AccountArea.tsx look styles (look.signIn is shared by retry-config, — why: Re-discovered across turns 1-4 while fixing B4-B21 contrast and investigating B3 Waffo checkout; avoiding these traps saves turns for B1-B3 checkout readiness gating and Waffo bindings still open. (from run_159f9a61-277)
 - 2026-12-26 · 布局套件中双栏工具必须把 data-split 放在 .ss-tool-body 上，字段必须用 div.ss-field 包裹并列的 label.ss-field-label 和控件。 — why: 首页实测把 data-split 放在 .ss-tool 上导致左右分栏失效；用 label.ss-field 包住 textarea 会把字段排成挤压横向行，把移动端主按钮推出首屏。 (from run_c82b6c2e-747-design)
