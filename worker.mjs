@@ -465,7 +465,7 @@ async function handleApi(request, env, ctx) {
   }
   if (path.startsWith("/api/auth/")) return jsonResponse({ error: "not_found" }, 404);
   if (path === "/api/pay/status" && (request.method === "GET" || request.method === "HEAD")) {
-    return handlePayStatus({ env });
+    return handlePayStatus({ env, request, store: env.DB ? createD1Store(env.DB) : null });
   }
   if ((path === "/api/contact" || path === "/api/_site/contact") && request.method === "POST") {
     let body;
