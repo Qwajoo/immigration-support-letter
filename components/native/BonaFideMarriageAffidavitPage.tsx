@@ -117,9 +117,9 @@ export function BonaFideMarriageAffidavitPage() {
           <h1>{content.h1}</h1>
           <p className="page-lead">{renderInline(content.heroText)}</p>
           <div className="hero-ctas">
-            {content.ctas.map((cta, i) => (
-              <a key={cta[0]} href={cta[0]} className={i === 0 ? "primary-link" : "secondary-link"}>
-                {cta[1]}
+            {content.ctas.map((cta: { label: string; href: string }, i: number) => (
+              <a key={cta.href} href={cta.href} className={i === 0 ? "primary-link" : "secondary-link"}>
+                {cta.label}
               </a>
             ))}
           </div>
@@ -128,15 +128,20 @@ export function BonaFideMarriageAffidavitPage() {
       {sections.map((section) => (
         <PageSection key={section.id} section={section} withTool={section.id === "builder"} />
       ))}
-      <nav className="ss-section" aria-label="Related pages">
+      <section className="ss-section" aria-labelledby="related-pages-heading">
         <div className="page-container">
-          <h2>Related pages</h2>
+          <h2 id="related-pages-heading">Related pages</h2>
+          <p>
+            Writing a witness letter for Form I-751 removal of conditions? Use the{" "}
+            <Link href="/i-751-letter-of-support/">I-751 letter of support builder</Link> with its witness-specific sample and signing guidance.
+          </p>
           <ul>
+            <li><Link href="/i-751-letter-of-support/">I-751 support letter</Link></li>
             <li><Link href="/">{homeNav}</Link></li>
             <li><Link href="/pricing/">{pricingNav}</Link></li>
           </ul>
         </div>
-      </nav>
+      </section>
       <FaqSection items={content.faq} />
     </SiteShell>
   );

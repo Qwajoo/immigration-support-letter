@@ -73,6 +73,31 @@ export const FAMILY_SAMPLE_INPUT: LetterInput = {
   notary: false,
 };
 
+// Fictional I-751 friend-witness preset: a close friend of both spouses writing
+// under 28 U.S.C. § 1746 about firsthand time spent with the couple.
+export const I751_SUPPORT_SAMPLE_INPUT: LetterInput = {
+  ...SAMPLE_INPUT,
+  scenario: "Bona fide relationship",
+  destination: "United States",
+  signingLocation: "Inside the United States",
+  recipient: "U.S. Citizenship and Immigration Services",
+  writerName: "Elena Torres",
+  writerAddress: "4128 Cesar Chavez Street, Austin, TX 78702",
+  writerEmail: "elena.torres@example.com",
+  writerPhone: "+1 (512) 555-0148",
+  applicantName: "Sofia Alvarez",
+  applicantANumber: "A-123456789",
+  relationship: "Close friend of both spouses",
+  knownDuration: "7 years",
+  writerStatus: "U.S. citizen by birth",
+  specificFacts:
+    "In June 2019, I met Sofia Alvarez and her husband Daniel Reyes at a neighborhood cookout in Austin, Texas, and I have spent time with them together every month since then.\n" +
+    "In August 2021, I attended Sofia Alvarez and Daniel Reyes's wedding ceremony and reception in San Antonio, Texas, and helped both families set up the tables and greet guests.\n" +
+    "On October 12, 2025, I stayed at Sofia and Daniel's home in Austin to help with their home repairs and saw how they share household expenses, daily routines and care for Daniel's parents.",
+  consent: "yes",
+  notary: false,
+};
+
 export const BLANK_INPUT: LetterInput = {
   ...SAMPLE_INPUT,
   writerName: "",

@@ -5,6 +5,7 @@ import {
   BLANK_INPUT,
   FAMILY_SAMPLE_EVENT,
   FAMILY_SAMPLE_INPUT,
+  I751_SUPPORT_SAMPLE_INPUT,
   DISCLAIMER,
   DRAFT_MARK,
   INPUT_ID_TO_KEY,
@@ -35,10 +36,20 @@ export function LetterBuilderTool({
   preset,
 }: {
   strings: UiStrings;
-  preset?: "marriage-affidavit";
+  preset?: "marriage-affidavit" | "i-751-support";
 }) {
-  const defaultInput = preset === "marriage-affidavit" ? MARRIAGE_AFFIDAVIT_INPUT : SAMPLE_INPUT;
-  const storageKey = preset === "marriage-affidavit" ? "isl_marriage_affidavit_draft_v1" : STORAGE_KEY;
+  const defaultInput =
+    preset === "marriage-affidavit"
+      ? MARRIAGE_AFFIDAVIT_INPUT
+      : preset === "i-751-support"
+        ? I751_SUPPORT_SAMPLE_INPUT
+        : SAMPLE_INPUT;
+  const storageKey =
+    preset === "marriage-affidavit"
+      ? "isl_marriage_affidavit_draft_v1"
+      : preset === "i-751-support"
+        ? "isl_i751_support_draft_v1"
+        : STORAGE_KEY;
   const [input, setInput] = useState<LetterInput>(() => ({ ...defaultInput }));
   const [state, setState] = useState<"idle" | "working" | "result" | "error">("idle");
   const [buildCount, setBuildCount] = useState(0);

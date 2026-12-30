@@ -207,6 +207,10 @@ a:hover { color: var(--highlight-dark); }
 }
 .hero-support p { font-size: 17px; max-width: 80ch; color: var(--text); }
 .hero-ctas { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 4px; }
+.template-switch { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 0.875rem; color: var(--ink-muted); }
+.template-switch a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; border-radius: 6px; color: var(--ink-muted); text-decoration: none; }
+.template-switch a:hover { background: var(--accent-soft); color: var(--accent); }
+.template-switch a[aria-current="page"] { color: var(--accent); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 
 /* Tool */
 .ss-tool.letter-builder {
