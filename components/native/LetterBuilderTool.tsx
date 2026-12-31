@@ -31,25 +31,39 @@ const MARRIAGE_AFFIDAVIT_INPUT: LetterInput = {
     "In June 2022, I helped Maria Elena Lopez and her husband move into their apartment on Alder Street and stayed for a week to care for their daughter Sofia after her surgery. I have shared holidays and family meals with the couple every month since 2021.",
 };
 
+const HARDSHIP_SAMPLE: LetterInput = {
+  ...SAMPLE_INPUT,
+  scenario: "Extreme hardship",
+  applicantANumber: "",
+  writerStatus: "",
+  letterDate: "April 15, 2025",
+  relationship: "brother-in-law",
+  specificFacts: [
+    "My sister Ana is Maria’s wife. Since March 2025 I have met them at the clinic on Tuesday mornings before my shift. I see Maria help Ana out of the car and walk with her to reception.",
+    "On April 8, 2025, Maria was ill. I took Ana to her appointment and clocked in late. My supervisor let me make up the time that evening but declined my request to start late every Tuesday.",
+    "If Maria leaves and Ana stays here, I can cover occasional visits, but not the weekly trip. The first bus from Ana’s street reaches the clinic after check-in closes, according to the timetable I checked with her. I worry she would miss treatment until she could arrange another ride."
+  ].join("\n"),
+};
+
 export function LetterBuilderTool({
   strings,
   preset,
 }: {
   strings: UiStrings;
-  preset?: "marriage-affidavit" | "i-751-support";
+  preset?: "marriage-affidavit" | "i-751-support" | "hardship";
 }) {
   const defaultInput =
     preset === "marriage-affidavit"
       ? MARRIAGE_AFFIDAVIT_INPUT
       : preset === "i-751-support"
         ? I751_SUPPORT_SAMPLE_INPUT
-        : SAMPLE_INPUT;
+        : preset === "hardship" ? HARDSHIP_SAMPLE : SAMPLE_INPUT;
   const storageKey =
     preset === "marriage-affidavit"
       ? "isl_marriage_affidavit_draft_v1"
       : preset === "i-751-support"
         ? "isl_i751_support_draft_v1"
-        : STORAGE_KEY;
+        : preset === "hardship" ? "isl_hardship_draft_v1" : STORAGE_KEY;
   const [input, setInput] = useState<LetterInput>(() => ({ ...defaultInput }));
   const [state, setState] = useState<"idle" | "working" | "result" | "error">("idle");
   const [buildCount, setBuildCount] = useState(0);
@@ -335,6 +349,20 @@ export function LetterBuilderTool({
 
   void Object.keys(validateLetterInput(input, fieldErrors)).length;
 
+  const settings = <>
+            {cleanSelect("scenario", L("scenarioLabel", "Letter scenario"), "scenario", SCENARIOS.map((v) => ({ value: v, label: v })))}
+            {cleanSelect("destination", L("destinationLabel", "Destination country"), "destination", [
+              { value: "United States", label: "United States" },
+              { value: "United Kingdom", label: "United Kingdom" },
+              { value: "Canada", label: "Canada" },
+            ])}
+            {cleanSelect("signing-location", L("signingLocationLabel", "Where will you sign?"), "signingLocation", [
+              { value: "Inside the United States", label: "Inside the United States" },
+              { value: "Outside the United States", label: "Outside the United States" },
+            ])}
+            {textField("letter-date", L("letterDateLabel", "Letter date"), "letterDate", "December 27, 2026")}
+  </>;
+
   return (
     <section
       id="tool"
@@ -347,33 +375,23 @@ export function LetterBuilderTool({
     >
       <div className="tool-topbar">
         <div className="tool-topbar-title">
-          <strong>{L("toolInputHeading", "Guided letter builder")}</strong>
+          {preset === "hardship" ? <h2 className="ss-field-label">Load the Extreme Hardship Sample</h2> : <strong>{L("toolInputHeading", "Guided letter builder")}</strong>}
           <span className="tool-index-summary">{letter.wordCount} words · {letter.pageCount} {letter.pageCount === 1 ? "page" : "pages"} · § 1746 declaration</span>
         </div>
-        <p className="tool-topbar-disclaimer" data-tool-disclaimer>{DISCLAIMER}</p>
+        {preset === "hardship" ? <button type="button" className="text-button" onClick={loadSample}>Load filled sample</button> : <p className="tool-topbar-disclaimer" data-tool-disclaimer>{DISCLAIMER}</p>}
       </div>
 
       <form className="ss-tool-body" data-split onSubmit={onBuild} noValidate>
         <div className="ss-tool-part" data-part="input">
           <div className="ss-fields tool-fields" data-columns="2">
-            {cleanSelect("scenario", L("scenarioLabel", "Letter scenario"), "scenario", SCENARIOS.map((v) => ({ value: v, label: v })))}
-            {cleanSelect("destination", L("destinationLabel", "Destination country"), "destination", [
-              { value: "United States", label: "United States" },
-              { value: "United Kingdom", label: "United Kingdom" },
-              { value: "Canada", label: "Canada" },
-            ])}
-            {cleanSelect("signing-location", L("signingLocationLabel", "Where will you sign?"), "signingLocation", [
-              { value: "Inside the United States", label: "Inside the United States" },
-              { value: "Outside the United States", label: "Outside the United States" },
-            ])}
-            {textField("letter-date", L("letterDateLabel", "Letter date"), "letterDate", "December 27, 2026")}
+            {preset !== "hardship" && settings}
             {textField("writer-name", L("writerNameLabel", "Your full legal name (writer)"), "writerName", "Maria Elena Lopez")}
             {textField("applicant-name", L("applicantNameLabel", "Applicant's full name"), "applicantName", "Daniel Reyes")}
             {textField("relationship", L("relationshipLabel", "Your relationship to the applicant"), "relationship", "Aunt of the applicant")}
             {textField("known-duration", L("knownDurationLabel", "How long you have known them"), "knownDuration", "18 years")}
             <div className="field-span-2">
               <div className="ss-field">
-                <label className="ss-field-label" htmlFor="field-specific-facts">{L("specificFactsLabel", "Specific facts you personally witnessed")}</label>
+                <label className="ss-field-label" htmlFor="field-specific-facts">{preset === "hardship" ? "What did you see? What would change, and why?" : L("specificFactsLabel", "Specific facts you personally witnessed")}</label>
                 <textarea
                   id="field-specific-facts"
                   className="ss-field-control facts-area"
@@ -419,6 +437,7 @@ export function LetterBuilderTool({
 
           <details className="ss-tool-more tool-more">
             <summary>{L("moreOptionsLabel", "More options: recipient, sender details and declaration")}</summary>
+            {preset === "hardship" && <div className="ss-fields tool-fields" data-columns="2">{settings}</div>}
             <div className="ss-fields secondary-grid" data-columns="2">
               {textField("recipient", L("recipientLabel", "Recipient / agency"), "recipient", "U.S. Citizenship and Immigration Services")}
               {textField("case-number", L("caseNumberLabel", "Case number (optional)"), "caseNumber", "A-Number or receipt number")}
@@ -541,7 +560,7 @@ export function LetterBuilderTool({
 
       <div className="tool-sample-bar" data-shipsite-sample="filled-sample">
         <span>{isSample ? "Showing a labeled sample letter with realistic details." : "Showing your letter."} Edit any field or restore the sample — nothing is uploaded.</span>
-        <button type="button" className="text-button" onClick={loadSample}>Load filled sample</button>
+        {preset === "hardship" ? <span data-tool-disclaimer>{DISCLAIMER}</span> : <button type="button" className="text-button" onClick={loadSample}>Load filled sample</button>}
       </div>
     </section>
   );

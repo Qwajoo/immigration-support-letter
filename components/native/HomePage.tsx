@@ -27,6 +27,7 @@ export function HomePage() {
         <ContentSection key={section.id} section={section} />
       ))}
       <div className="page-container">
+        <p><Link href="/new-page/">Explain a family caregiving gap with the editable extreme hardship letter sample.</Link></p>
         <p><Link href="/bona-fide-marriage-affidavit/">Writing a third-party affidavit from a friend or family witness? Open the <strong>Bona Fide Marriage Affidavit</strong> builder preset.</Link></p>
       </div>
       <FamilyGrowthSections />

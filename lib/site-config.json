@@ -256,6 +256,16 @@
       "navLabel": "I-751 support letter",
       "lastModified": "2026-12-30",
       "canonical": "/i-751-letter-of-support/"
+    },
+    {
+      "path": "/new-page/",
+      "contentKey": "new-page",
+      "role": "tool_variant",
+      "title": "Extreme Hardship Letter Sample & Editable U.S. Draft",
+      "description": "Edit an extreme hardship letter sample in English with a free live partial preview. Connect family routines to specific losses and check how to sign.",
+      "index": true,
+      "navLabel": "Extreme hardship letter",
+      "canonical": "/new-page/"
     }
   ],
   "nav": [
@@ -1185,6 +1195,10 @@
         {
           "label": "Immigration Support Letter",
           "href": "/"
+        },
+        {
+          "label": "Extreme hardship letter",
+          "href": "/new-page/"
         },
         {
           "label": "Pricing",
