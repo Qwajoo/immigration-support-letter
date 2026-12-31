@@ -137,6 +137,11 @@ export function I751LetterOfSupportPage() {
             Need the formal third-party marriage affidavit structure instead? Read our{" "}
             <Link href="/bona-fide-marriage-affidavit/">bona fide marriage affidavit</Link> guide and builder.
           </p>
+          <p className="section-body">
+            When a third-party witness who knows your relationship firsthand needs a sworn declaration under penalty of perjury rather than a personal I-751 friend letter, use our{" "}
+            <Link href="/bona-fide-marriage-affidavit/">formal bona fide marriage affidavit structure and builder</Link>{" "}
+            to organize specific shared-life examples and sign with the proper statutory wording.
+          </p>
           <ul>
             <li><Link href="/bona-fide-marriage-affidavit/">{bonaFideNav}</Link></li>
             <li><Link href="/">{homeNav}</Link></li>
