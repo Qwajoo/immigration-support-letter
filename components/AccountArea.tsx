@@ -22,7 +22,7 @@
 // home page when the request is a browser navigation (a form post or link, an Accept for text/html, no fetch
 // marker), so signing out never leaves a raw {"ok":true} page on screen; a fetch keeps the JSON answer.
 
-import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
+import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore, type CSSProperties, type MouseEvent as ReactMouseEvent } from "react";
 
 export type AccountUser = { email: string; name: string | null; picture: string | null };
 export type Account =
@@ -162,6 +162,7 @@ const look: Record<string, CSSProperties> = {
   name: { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
   menu: { position: "absolute", insetInlineEnd: 0, top: "calc(100% + 8px)", zIndex: 50, display: "grid", gap: "2px", minWidth: "220px", padding: "8px", background: "var(--surface, Canvas)", color: "var(--text, CanvasText)", border: "1px solid var(--line, rgba(127, 127, 127, 0.35))", borderRadius: "var(--radius, 12px)", boxShadow: "0 12px 32px rgba(0, 0, 0, 0.16)" },
   meta: { margin: 0, padding: "6px 10px", fontSize: "0.875rem", color: "var(--text-muted, inherit)", overflowWrap: "anywhere" },
+  notice: { position: "absolute", insetInlineEnd: 0, top: "calc(100% + 8px)", zIndex: 60, width: "min(20rem, 88vw)", display: "grid", gap: "0.55rem", padding: "0.85rem", border: "1px solid #b45309", borderRadius: "0.75rem", background: "#ffffff", color: "#152a3c", fontSize: "0.9rem", lineHeight: 1.45, boxShadow: "0 10px 28px rgba(21,42,60,.16)" } as CSSProperties,
   item: { display: "block", width: "100%", padding: "10px", border: "none", borderRadius: "var(--radius-control, 8px)", background: "transparent", color: "var(--text, inherit)", font: "inherit", textAlign: "start", textDecoration: "none", cursor: "pointer" },
 };
 
@@ -183,6 +184,63 @@ function Avatar({ user }: { user: AccountUser }) {
 
 function loginStarted() { window.dispatchEvent(new Event("shipsite:login-start")); }
 
+const GOOGLE_MARKER_KEY = "shipsite:google-redirect-start";
+const GOOGLE_MARKER_MAX_AGE_MS = 15 * 60 * 1000;
+
+function rememberGoogleRedirect(): void {
+  try { window.sessionStorage.setItem(GOOGLE_MARKER_KEY, String(Date.now())); } catch { /* sessionStorage unavailable */ }
+}
+
+function consumeGoogleMarker(): boolean {
+  try {
+    const raw = window.sessionStorage.getItem(GOOGLE_MARKER_KEY);
+    if (raw === null) return false;
+    window.sessionStorage.removeItem(GOOGLE_MARKER_KEY);
+    const startedAt = Number(raw);
+    return !Number.isFinite(startedAt) || Date.now() - startedAt < GOOGLE_MARKER_MAX_AGE_MS;
+  } catch {
+    return false;
+  }
+}
+
+/** Strips only the auth-status params from the visible URL and returns the clean path + query for returnTo. */
+function cleanAuthReturnParams(): { hadStatus: boolean; here: string } {
+  const url = new URL(window.location.href);
+  const hadStatus = url.searchParams.has("sign_in_error") || url.searchParams.has("sign_in");
+  if (hadStatus) {
+    url.searchParams.delete("sign_in_error");
+    url.searchParams.delete("sign_in");
+    try { window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`); } catch { /* history unavailable */ }
+  }
+  return { hadStatus, here: `${url.pathname}${url.search}` };
+}
+
+/** Shared behavior for every Google redirect link: immediate feedback, double-click guard and a tab-local marker. */
+function useGoogleRedirectLink() {
+  const [starting, setStarting] = useState(false);
+  const startingRef = useRef(false);
+  useEffect(() => {
+    const reset = () => { startingRef.current = false; setStarting(false); };
+    window.addEventListener("pageshow", reset);
+    return () => window.removeEventListener("pageshow", reset);
+  }, []);
+  const onClick = useCallback((event: ReactMouseEvent<HTMLAnchorElement>) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+    if (startingRef.current) {
+      event.preventDefault();
+      return;
+    }
+    startingRef.current = true;
+    rememberGoogleRedirect();
+    setStarting(true);
+    loginStarted();
+  }, []);
+  const style: CSSProperties = starting
+    ? { ...look.signIn, background: "#eaf2f8", borderColor: "#152a3c", color: "#152a3c", cursor: "wait" }
+    : look.signIn;
+  return { starting, onClick, style };
+}
+
 type Options = { email?: boolean; google?: string };
 type Identity = {
   initialize(config: { client_id: string; nonce: string; auto_select: false; callback: (data: {credential?:string}) => void }): void;
@@ -197,6 +255,7 @@ function ContinueHere({ here, options, googleReady, words }: {
   const [visible, show] = useState(false);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const googleLink = useGoogleRedirectLink();
   const emailRequest = useRef<AbortController | null>(null);
   useEffect(() => () => emailRequest.current?.abort(), []);
   const title = useId();
@@ -246,8 +305,9 @@ function ContinueHere({ here, options, googleReady, words }: {
           <strong id={title}>{words.signIn}</strong>
           <button type="button" aria-label={words.close} style={{border:0,borderRadius:"50%",width:36,height:36,background:"#f1f4f6",color:"#223344",fontSize:22,cursor:"pointer"}} onClick={() => modal.current?.close()}>&times;</button>
         </div>
-        {googleReady && <a href={`/api/auth/google/start?returnTo=${encodeURIComponent(here)}`} data-shipsite-google-login="true" onClick={loginStarted}
-          style={{...look.signIn,justifyContent:"center"}}>{words.google}</a>}
+        {googleReady && <a href={`/api/auth/google/start?returnTo=${encodeURIComponent(here)}`} data-shipsite-google-login="true"
+          aria-busy={googleLink.starting} onClick={googleLink.onClick}
+          style={{...googleLink.style,justifyContent:"center"}}>{googleLink.starting ? "Opening Google…" : words.google}</a>}
         {options.email && <form style={{display:"grid",gap:10}} onSubmit={async e=>{
           e.preventDefault();
           if (busy) return;
@@ -288,9 +348,25 @@ export function AccountAreaView({ account, layout = "menu", labels, planName, pr
   const [open, setOpen] = useState(false);
   const [retrying, setRetrying] = useState(false);
   const [here, setHere] = useState("/");
+  const [authNotice, setAuthNotice] = useState(false);
   const menuId = useId();
   const root = useRef<HTMLDivElement | null>(null);
-  useEffect(() => { setHere(`${window.location.pathname}${window.location.search}`); }, []);
+  const directGoogle = useGoogleRedirectLink();
+  const retryGoogle = useGoogleRedirectLink();
+  useEffect(() => {
+    const check = () => {
+      const { hadStatus, here: cleanHere } = cleanAuthReturnParams();
+      const hadMarker = consumeGoogleMarker();
+      setHere(cleanHere);
+      if (hadStatus || hadMarker) setAuthNotice(true);
+    };
+    check();
+    window.addEventListener("pageshow", check);
+    return () => window.removeEventListener("pageshow", check);
+  }, []);
+  useEffect(() => {
+    if (account.status === "signed-in") setAuthNotice(false);
+  }, [account.status]);
   useEffect(() => {
     if (!open) return;
     const away = (event: MouseEvent) => { if (!root.current?.contains(event.target as Node)) setOpen(false); };
@@ -312,8 +388,17 @@ export function AccountAreaView({ account, layout = "menu", labels, planName, pr
               try { await refreshAccount(); } finally { setRetrying(false); }
             }}>{words.retrySignIn}</button>
         ) : account.status === "signed-out" && account.options ? <ContinueHere here={here} options={account.options} googleReady={ready} words={words}/> : ready
-          ? <a href={`/api/auth/google/start?returnTo=${encodeURIComponent(here)}`} data-shipsite-google-login="true" onClick={loginStarted} style={look.signIn}>{words.signIn}</a>
+          ? <a href={`/api/auth/google/start?returnTo=${encodeURIComponent(here)}`} data-shipsite-google-login="true"
+              aria-busy={directGoogle.starting} onClick={directGoogle.onClick} style={directGoogle.style}>{directGoogle.starting ? "Opening Google…" : words.signIn}</a>
           : <button type="button" disabled data-shipsite-google-login="true" onClick={loginStarted} style={{ ...look.signIn, ...look.disabled }}>{account.status === "loading" ? words.signIn : words.comingSoon}</button>}
+        {authNotice && account.status === "signed-out" ? (
+          <div role="status" aria-live="polite" style={layout === "list" ? { ...look.notice, position: "static", width: "100%" } : look.notice}>
+            <p style={{ margin: 0 }}>Google sign-in was canceled or did not finish. You are still signed out.</p>
+            <a href={`/api/auth/google/start?returnTo=${encodeURIComponent(here)}`} data-shipsite-google-login="true"
+              aria-busy={retryGoogle.starting} onClick={retryGoogle.onClick}
+              style={{ ...retryGoogle.style, justifyContent: "center" }}>{retryGoogle.starting ? "Opening Google…" : "Try signing in again"}</a>
+          </div>
+        ) : null}
       </div>
     );
   }
