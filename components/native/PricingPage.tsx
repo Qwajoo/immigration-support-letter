@@ -63,7 +63,7 @@ export function PricingPage() {
       <div className="page-container">
         <p>Need a third-party marriage witness statement? Try the <Link href="/bona-fide-marriage-affidavit/">Bona Fide Marriage Affidavit</Link> preset.</p>
       </div>
-      <FaqSection items={content.faq} />
+      <FaqSection items={content.faq} toolHref="/#tool" />
     </SiteShell>
   );
 }

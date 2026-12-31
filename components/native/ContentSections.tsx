@@ -64,25 +64,32 @@ export function ContentSection({ section }: { section: SectionData }) {
   );
 }
 
-export function FaqSection({ items }: { items: Array<{ question: string; answer: string }> }) {
+export function FaqSection({ items, toolHref = "#tool" }: { items: Array<{ question: string; answer: string }>; toolHref?: string }) {
   if (!items || items.length === 0) return null;
   return (
-    <section className="ss-section" aria-labelledby="faq-heading">
-      <div className="page-container">
-        <h2 id="faq-heading">Frequently asked questions</h2>
-        <div className="faq-list">
-          {items.map((f, i) => (
-            <details className="faq-item" key={i} open={i === 0}>
-              <summary>{f.question}</summary>
-              <p>{renderCopy(f.answer)}</p>
-            </details>
-          ))}
+    <>
+      <section className="ss-section" aria-labelledby="faq-heading">
+        <div className="page-container">
+          <h2 id="faq-heading">Frequently asked questions</h2>
+          <div className="faq-list">
+            {items.map((f, i) => (
+              <details className="faq-item" key={i} open={i === 0}>
+                <summary>{f.question}</summary>
+                <p>{renderCopy(f.answer)}</p>
+              </details>
+            ))}
+          </div>
         </div>
-        <div className="legal-back">
-          <a href="/#tool" className="primary-link">Build my letter preview</a>
+      </section>
+      <section className="ss-section" aria-label="Draft your letter">
+        <div className="page-container">
+          <p className="section-body">The builder runs in your browser with a free partial preview — no account needed.</p>
+          <div className="legal-back">
+            <a href={toolHref} className="primary-link">Build my letter preview</a>
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
+    </>
   );
 }
 
