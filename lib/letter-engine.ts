@@ -73,6 +73,30 @@ export const FAMILY_SAMPLE_INPUT: LetterInput = {
   notary: false,
 };
 
+// Second fictional family sponsorship example for the page's annotated body
+// sample: a different writer, applicant, timeline and set of incidents from the
+// builder's default preset, so the page does not state the builder's sample
+// facts twice.
+export const FAMILY_BODY_SAMPLE_INPUT: LetterInput = {
+  ...SAMPLE_INPUT,
+  writerName: "Miguel Herrera",
+  applicantName: "Lucia Herrera",
+  relationship: "Uncle",
+  knownDuration: "12 years",
+  letterDate: "January 9, 2027",
+  writerAddress: "2306 Buena Vista Street, San Antonio, TX 78207",
+  writerPhone: "(210) 555-0172",
+  writerEmail: "miguel.herrera@example.com",
+  applicantANumber: "A-098765432",
+  writerStatus: "U.S. citizen by naturalization",
+  specificFacts:
+    "In March 2021, I helped Lucia Herrera and her two children move from Corpus Christi into their rented home on Palm Grove Lane in San Antonio, and my son and I carried furniture for the whole weekend.\n" +
+    "On February 8, 2024, I drove Lucia Herrera to the Social Security office on South Santa Rosa Avenue in San Antonio to replace a lost card, and I waited with her for two hours.\n" +
+    "Since September 2022, Lucia Herrera has joined our monthly Sunday barbecue at O. P. Schnabel Park, and I have watched her help my elderly mother walk from the parking lot to the pavilion nearly every time.",
+  consent: "yes",
+  notary: false,
+};
+
 // Fictional I-751 friend-witness preset: a close friend of both spouses writing
 // under 28 U.S.C. § 1746 about firsthand time spent with the couple.
 export const I751_SUPPORT_SAMPLE_INPUT: LetterInput = {
