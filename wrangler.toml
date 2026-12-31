@@ -46,6 +46,7 @@ enabled = true
 binding = "CF_VERSION_METADATA"
 
 [env.preview.vars]
+PREVIEW_ORIGIN = "https://immigrationsupportletter-com-preview.ltao-litao.workers.dev"
 WAFFO_PRODUCT_SINGLE = "PROD_2uXKPK2abk2HV6FqBEVQOl"
 WAFFO_PRODUCT_FAMILY_5 = "PROD_2CEmwgc0EEib0GZDmtRsxJ"
 NEXT_PUBLIC_SITE_URL = "https://prj-e3615f2b-8e7-immigration-sup.shipsite-preview.dev"
