@@ -31,6 +31,15 @@ const MARRIAGE_AFFIDAVIT_INPUT: LetterInput = {
     "In June 2022, I helped Maria Elena Lopez and her husband move into their apartment on Alder Street and stayed for a week to care for their daughter Sofia after her surgery. I have shared holidays and family meals with the couple every month since 2021.",
 };
 
+const RELATIONSHIP_AFFIDAVIT_INPUT: LetterInput = {
+  ...SAMPLE_INPUT,
+  scenario: "Bona fide relationship",
+  recipient: "U.S. Citizenship and Immigration Services",
+  relationship: "Godmother of the petitioner",
+  specificFacts:
+    "I first met Elena Vasquez and her husband Daniel Okafor on June 15, 2019, at the baptism of my son at St. Patrick Catholic Church in San Antonio, Texas. Since then I have joined the family for Sunday dinner at their Lansing, Michigan apartment about every two weeks, and I attended their vow renewal ceremony at their home in July 2023.",
+};
+
 const HARDSHIP_SAMPLE: LetterInput = {
   ...SAMPLE_INPUT,
   scenario: "Extreme hardship",
@@ -50,20 +59,24 @@ export function LetterBuilderTool({
   preset,
 }: {
   strings: UiStrings;
-  preset?: "marriage-affidavit" | "i-751-support" | "hardship";
+  preset?: "marriage-affidavit" | "i-751-support" | "hardship" | "relationship-affidavit";
 }) {
   const defaultInput =
     preset === "marriage-affidavit"
       ? MARRIAGE_AFFIDAVIT_INPUT
       : preset === "i-751-support"
         ? I751_SUPPORT_SAMPLE_INPUT
-        : preset === "hardship" ? HARDSHIP_SAMPLE : SAMPLE_INPUT;
+        : preset === "relationship-affidavit"
+          ? RELATIONSHIP_AFFIDAVIT_INPUT
+          : preset === "hardship" ? HARDSHIP_SAMPLE : SAMPLE_INPUT;
   const storageKey =
     preset === "marriage-affidavit"
       ? "isl_marriage_affidavit_draft_v1"
       : preset === "i-751-support"
         ? "isl_i751_support_draft_v1"
-        : preset === "hardship" ? "isl_hardship_draft_v1" : STORAGE_KEY;
+        : preset === "relationship-affidavit"
+          ? "isl_relationship_affidavit_draft_v1"
+          : preset === "hardship" ? "isl_hardship_draft_v1" : STORAGE_KEY;
   const [input, setInput] = useState<LetterInput>(() => ({ ...defaultInput }));
   const [state, setState] = useState<"idle" | "working" | "result" | "error">("idle");
   const [buildCount, setBuildCount] = useState(0);

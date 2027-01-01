@@ -133,9 +133,12 @@ export function BonaFideMarriageAffidavitPage() {
           <h2 id="related-pages-heading">Related pages</h2>
           <p>
             Writing a witness letter for Form I-751 removal of conditions? Use the{" "}
-            <Link href="/i-751-letter-of-support/">I-751 letter of support builder</Link> with its witness-specific sample and signing guidance.
+            <Link href="/i-751-letter-of-support/">I-751 letter of support builder</Link> with its witness-specific sample and signing guidance. If
+            instead you need a broader sworn statement from a family member, friend, roommate, or employer for a USCIS or NVC case, use the{" "}
+            <Link href="/affidavit-of-relationship-for-immigration/">affidavit of relationship for immigration</Link> builder.
           </p>
           <ul>
+            <li><Link href="/affidavit-of-relationship-for-immigration/">Affidavit of relationship for immigration</Link></li>
             <li><Link href="/i-751-letter-of-support/">I-751 support letter</Link></li>
             <li><Link href="/">{homeNav}</Link></li>
             <li><Link href="/pricing/">{pricingNav}</Link></li>
