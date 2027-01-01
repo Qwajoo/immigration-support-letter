@@ -10,6 +10,7 @@ import { ContactPage } from "./ContactPage";
 import { CookiesPage } from "./CookiesPage";
 import { PricingPage } from "./PricingPage";
 import { BonaFideMarriageAffidavitPage } from "./BonaFideMarriageAffidavitPage";
+import { AffidavitOfRelationshipPage } from "./AffidavitOfRelationshipPage";
 import { I751LetterOfSupportPage } from "./I751LetterOfSupportPage";
 import { PrivacyPage } from "./PrivacyPage";
 import { RefundPage } from "./RefundPage";
@@ -32,6 +33,7 @@ export const nativeRoutes: Record<string, ComponentType<NativeRouteProps>> = {
   "/cookies/": CookiesPage,
   "/pricing/": PricingPage,
   "/bona-fide-marriage-affidavit/": BonaFideMarriageAffidavitPage,
+  "/affidavit-of-relationship-for-immigration/": AffidavitOfRelationshipPage,
   "/i-751-letter-of-support/": I751LetterOfSupportPage,
   "/privacy/": PrivacyPage,
   "/refund/": RefundPage,

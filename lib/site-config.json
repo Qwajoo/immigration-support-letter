@@ -266,6 +266,17 @@
       "index": true,
       "navLabel": "Extreme hardship letter",
       "canonical": "/new-page/"
+    },
+    {
+      "path": "/affidavit-of-relationship-for-immigration/",
+      "contentKey": "affidavit-of-relationship-for-immigration",
+      "role": "tool_variant",
+      "title": "Affidavit of Relationship for Immigration — Builder",
+      "description": "Build an affidavit of relationship for immigration step by step. See the full draft free, then pay once for a clean PDF and editable DOCX export.",
+      "index": true,
+      "navLabel": "Affidavit of Relationship",
+      "lastModified": "2027-01-01",
+      "canonical": "/affidavit-of-relationship-for-immigration/"
     }
   ],
   "nav": [
@@ -280,6 +291,10 @@
     {
       "label": "I-751 support letter",
       "href": "/i-751-letter-of-support/"
+    },
+    {
+      "label": "Affidavit of Relationship",
+      "href": "/affidavit-of-relationship-for-immigration/"
     },
     {
       "label": "Pricing",
@@ -1199,6 +1214,10 @@
         {
           "label": "Extreme hardship letter",
           "href": "/new-page/"
+        },
+        {
+          "label": "Affidavit of Relationship",
+          "href": "/affidavit-of-relationship-for-immigration/"
         },
         {
           "label": "Pricing",
