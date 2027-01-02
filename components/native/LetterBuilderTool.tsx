@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import {
   BLANK_INPUT,
   FAMILY_SAMPLE_EVENT,
@@ -88,48 +88,44 @@ export function LetterBuilderTool({
   const [unlocked] = useState(false);
   const [exportStatus, setExportStatus] = useState<"idle" | "working" | "done" | "error">("idle");
   const [exportKind, setExportKind] = useState<"pdf" | "docx">("pdf");
-  const historyRef = useRef<LetterInput[]>([]);
+  const [history, setHistory] = useState<Array<{ input: LetterInput; isSample: boolean }>>([]);
+  const [draftWarning, setDraftWarning] = useState("");
+  const [sampleNotice, setSampleNotice] = useState("");
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const paperRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
+    let raw: string | null = null;
     try {
-      const raw = window.localStorage.getItem(storageKey);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (parsed && typeof parsed === "object" && typeof parsed.writerName === "string") {
-          setInput({ ...defaultInput, ...parsed });
-          setIsSample(false);
-        }
-      }
+      raw = window.localStorage.getItem(storageKey);
     } catch {
       // Local storage unavailable: draft stays in memory.
+    }
+    if (raw !== null) {
+      try {
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== "object" || Array.isArray(parsed) || typeof parsed.writerName !== "string" ||
+          (Object.keys(defaultInput) as TextKey[]).some((key) =>
+            Object.hasOwn(parsed, key) && typeof parsed[key] !== typeof defaultInput[key])) {
+          throw new Error("Invalid saved letter");
+        }
+        setInput({ ...defaultInput, ...parsed });
+        setIsSample(false);
+      } catch {
+        setDraftWarning("The saved draft is damaged or in an unsupported format. We couldn't open it. The fictional sample is shown instead. Enter your details to start a new draft.");
+      }
     }
     return () => {
       if (timerRef.current) clearTimeout(timerRef.current);
     };
   }, [storageKey, defaultInput]);
 
+  // The page's sample shortcut must remember the current draft, not the initial sample.
+  const loadFamilySample = useEffectEvent(() => showSample(FAMILY_SAMPLE_INPUT));
   useEffect(() => {
-    function onLoadFamilySample() {
-      if (timerRef.current) {
-        clearTimeout(timerRef.current);
-        timerRef.current = null;
-      }
-      historyRef.current.push(input);
-      const next: LetterInput = { ...FAMILY_SAMPLE_INPUT };
-      setInput(next);
-      setIsSample(true);
-      setErrors({});
-      setExportStatus("idle");
-      setExportKind("pdf");
-      setState("result");
-      setBuildCount((count) => count + 1);
-      persist(next);
-    }
+    const onLoadFamilySample = () => loadFamilySample();
     window.addEventListener(FAMILY_SAMPLE_EVENT, onLoadFamilySample);
     return () => window.removeEventListener(FAMILY_SAMPLE_EVENT, onLoadFamilySample);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [storageKey]);
 
   const s = strings as unknown as Record<string, unknown>;
@@ -137,7 +133,14 @@ export function LetterBuilderTool({
   const fieldErrors = (s.fieldErrors ?? {}) as Record<string, string>;
   const letter = useMemo(() => buildLetter(input), [input]);
 
+  function remember(next: LetterInput) {
+    if ((Object.keys(next) as TextKey[]).every((key) => next[key] === input[key])) return;
+    setHistory((previous) => [...previous.slice(-59), { input, isSample }]);
+  }
+
   function persist(next: LetterInput) {
+    setDraftWarning("");
+    setSampleNotice("");
     try {
       window.localStorage.setItem(storageKey, JSON.stringify(next));
     } catch {
@@ -147,8 +150,7 @@ export function LetterBuilderTool({
 
   function updateField(key: TextKey, value: string) {
     const next = { ...input, [key]: value };
-    historyRef.current.push(input);
-    if (historyRef.current.length > 60) historyRef.current.shift();
+    remember(next);
     setInput(next);
     setIsSample(false);
     persist(next);
@@ -163,36 +165,50 @@ export function LetterBuilderTool({
 
   function toggleNotary(checked: boolean) {
     const next = { ...input, notary: checked };
-    historyRef.current.push(input);
+    remember(next);
     setInput(next);
     setIsSample(false);
     persist(next);
   }
 
-  function loadSample() {
-    historyRef.current.push(input);
-    const next = { ...defaultInput };
+  function showSample(sample: LetterInput) {
+    if (timerRef.current) {
+      clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+    const next = { ...sample };
+    remember(next);
     setInput(next);
     setIsSample(true);
     setErrors({});
     setState("result");
+    setBuildCount((count) => count + 1);
     setExportStatus("idle");
+    setExportKind("pdf");
     persist(next);
+    setSampleNotice("Filled sample loaded. Edit any field to personalize it.");
+    paperRef.current?.querySelector("article")?.scrollTo({ top: 0 });
+  }
+
+  function loadSample() {
+    showSample(defaultInput);
   }
 
   function onUndo() {
-    const prev = historyRef.current.pop();
+    const prev = history.at(-1);
     if (!prev) return;
-    setInput(prev);
-    setIsSample(false);
-    persist(prev);
+    setHistory((previous) => previous.slice(0, -1));
+    setInput(prev.input);
+    setIsSample(prev.isSample);
+    persist(prev.input);
     setErrors({});
+    setExportStatus("idle");
     setState("result");
   }
 
   function onReset() {
     const next: LetterInput = { ...BLANK_INPUT };
-    historyRef.current.push(input);
+    remember(next);
     setInput(next);
     setIsSample(false);
     setErrors({});
@@ -203,30 +219,17 @@ export function LetterBuilderTool({
 
   function onBuild(e?: React.FormEvent) {
     if (e) e.preventDefault();
-    if (state === "working") return;
-    const found = validateLetterInput(input, fieldErrors);
-    if (Object.keys(found).length > 0) {
-      setErrors(found);
-      setState("error");
-      const firstKey = Object.keys(found)[0];
-      const fieldId = INPUT_ID_TO_KEY[firstKey] ? firstKey : Object.keys(INPUT_ID_TO_KEY).find((k) => INPUT_ID_TO_KEY[k] === firstKey);
-      if (fieldId) {
-        requestAnimationFrame(() => {
-          const el = document.getElementById(`field-${fieldId}`);
-          el?.closest("details") && ((el.closest("details") as HTMLDetailsElement).open = true);
-          el?.focus();
-          el?.scrollIntoView({ block: "center", behavior: "smooth" });
-        });
-      }
-      return;
-    }
+    // The live formatter accepts incomplete text. Review tips must not gate a preview.
     setErrors({});
+    setSampleNotice("");
     setState("working");
     setExportStatus("idle");
     if (timerRef.current) clearTimeout(timerRef.current);
     timerRef.current = setTimeout(() => {
+      timerRef.current = null;
       setBuildCount((n) => n + 1);
       setState("result");
+      paperRef.current?.querySelector("article")?.scrollTo({ top: 0 });
       if (window.innerWidth < 900) {
         paperRef.current?.scrollIntoView({ block: "start", behavior: "smooth" });
       }
@@ -247,6 +250,8 @@ export function LetterBuilderTool({
   async function downloadExport(kind: "pdf" | "docx", clean: boolean) {
     if (exportStatus === "working") return;
     const found = validateLetterInput(input, fieldErrors);
+    // A short but readable account is a writing suggestion, not an export limit.
+    if (input.specificFacts.trim()) delete found["specific-facts"];
     if (Object.keys(found).length > 0) {
       setErrors(found);
       setState("error");
@@ -363,7 +368,25 @@ export function LetterBuilderTool({
     );
   };
 
-  void Object.keys(validateLetterInput(input, fieldErrors)).length;
+  const { "specific-facts": briefFacts, "writer-email": emailIssue, consent: unconfirmed, ...missing } = validateLetterInput(input, fieldErrors);
+  const previewTips: string[] = [];
+  if (briefFacts) {
+    previewTips.push("A brief account may lack context. We format only the facts you enter. Try 40 or more characters describing when and where you saw something happen.");
+  }
+  if (Object.keys(missing).length) {
+    previewTips.push(`We can still format your draft, but it may have gaps or use the default recipient. ${Object.values(missing).join(" ")}`);
+  }
+  if (emailIssue) {
+    previewTips.push("We keep the email as entered, so replies may not reach you. Check the address under More options or leave it blank.");
+  }
+  if (unconfirmed) {
+    previewTips.push("The declaration is shown as draft wording only. Review the facts before confirming your personal knowledge under More options.");
+  }
+  if (letter.pageCount > 2) {
+    previewTips.push("This draft may exceed two pages. We keep your text and estimate page breaks from line length. Consider one or two focused pages unless your instructions say otherwise.");
+  } else if (/\S{89,}/u.test(letter.plainText) || /[\u3000-\u9fff\uac00-\ud7af]/u.test(letter.plainText)) {
+    previewTips.push("Page breaks may differ from the estimate because some text wraps differently. We keep your text and estimate pages from line length. Try shorter paragraphs and break up long strings where appropriate.");
+  }
 
   const settings = <>
             {cleanSelect("scenario", L("scenarioLabel", "Letter scenario"), "scenario", SCENARIOS.map((v) => ({ value: v, label: v })))}
@@ -392,13 +415,14 @@ export function LetterBuilderTool({
       <div className="tool-topbar">
         <div className="tool-topbar-title">
           {preset === "hardship" ? <h2 className="ss-field-label">Load the Extreme Hardship Sample</h2> : preset === "i-751-rfe-affidavit" ? <strong>I-751 RFE affidavit preset (Bona fide relationship)</strong> : <strong>{L("toolInputHeading", "Guided letter builder")}</strong>}
-          <span className="tool-index-summary">{letter.wordCount} words · {letter.pageCount} {letter.pageCount === 1 ? "page" : "pages"} · § 1746 declaration</span>
+          <span className="tool-index-summary">{letter.wordCount} words · about {letter.pageCount} {letter.pageCount === 1 ? "page" : "pages"} · § 1746 declaration</span>
         </div>
         {preset === "hardship" ? <button type="button" className="text-button" onClick={loadSample}>Load filled sample</button> : <p className="tool-topbar-disclaimer" data-tool-disclaimer>{DISCLAIMER}</p>}
       </div>
 
       <form className="ss-tool-body" data-split onSubmit={onBuild} noValidate>
         <div className="ss-tool-part" data-part="input">
+          {draftWarning && <p className="tool-error-summary" role="alert">{draftWarning}</p>}
           <div className="ss-fields tool-fields" data-columns="2">
             {preset !== "hardship" && settings}
             {textField("writer-name", L("writerNameLabel", "Your full legal name (writer)"), "writerName", "Maria Elena Lopez")}
@@ -442,15 +466,21 @@ export function LetterBuilderTool({
               type="submit"
               className="ss-primary primary"
               data-jtbd-action
-              disabled={state === "working"}
+              aria-describedby={previewTips.length ? "letter-preview-tips" : undefined}
             >
               {state === "working" ? L("primaryWorkingLabel", "Formatting your letter…") : L("primaryBuildLabel", "Build my letter preview")}
             </button>
             <div className="quiet-actions">
-              <button type="button" className="text-button" onClick={onUndo}>{L("undoLabel", "Undo")}</button>
+              <button type="button" className="text-button" onClick={onUndo} disabled={!history.length}>{L("undoLabel", "Undo")}</button>
               <button type="button" className="text-button" onClick={onReset}>{L("resetLabel", "Clear")}</button>
             </div>
           </div>
+
+          {previewTips.length > 0 && (
+            <div className="preview-tips" id="letter-preview-tips" aria-live="polite">
+              {previewTips.map((tip) => <p className="field-hint" key={tip}>{tip}</p>)}
+            </div>
+          )}
 
           <details className="ss-tool-more tool-more">
             <summary>{preset === "i-751-rfe-affidavit" ? "More options: recipient, sender details, § 1746 consent and optional notary block" : L("moreOptionsLabel", "More options: recipient, sender details and declaration")}</summary>
@@ -486,7 +516,7 @@ export function LetterBuilderTool({
             <span className="draft-watermark-badge">{L("watermarkBadge", "Watermarked free preview")}</span>
           </div>
           {buildCount > 0 && state === "result" && (
-            <p className="field-hint" role="status">Letter preview updated</p>
+            <p className="field-hint" role="status" key={buildCount}>Letter preview updated</p>
           )}
           <div className="paper-stage">
             <div className="paper-wrap">
@@ -566,9 +596,10 @@ export function LetterBuilderTool({
               <p className="field-hint">Free partial preview (no free download). Read the opening and structure above.</p>
             )}
             <p className="export-status" role="status" aria-live="polite">
-              {exportStatus === "done" ? L("downloadStartedLabel", "Your download has started.") : exportStatus === "error" ? L("exportErrorLabel", "Export failed. Your letter is unchanged — try again.") : unlocked ? "Clean PDF and editable DOCX export unlocked." : "Free partial preview (no free download)."}
+              {exportStatus === "done" ? L("downloadStartedLabel", "Your download has started.") : exportStatus === "error" ? L("exportErrorLabel", "Export failed. Your letter is unchanged — try again.") : unlocked ? "Clean PDF and editable DOCX export unlocked." : "Read-only preview · Edit the fields to update the letter. The lower half is blurred."}
             </p>
-            <div className="unlock-note" data-shipsite-paywall="" data-shipsite-moment="preview" data-shipsite-offer="single-letter">
+            {/* A link to pricing is not a displayed paywall or a checkout action. */}
+            <div className="unlock-note">
               <p>{L("paidNotice", "Clean export options and one-time prices are listed on the")} <a href="/pricing/">{L("pricingPageLabel", "pricing page")}</a>{L("paidNoticeTail", " — the free partial preview stays open, and nothing is charged unless you start checkout.")}</p>
             </div>
           </div>
@@ -576,7 +607,7 @@ export function LetterBuilderTool({
       </form>
 
       <div className="tool-sample-bar" data-shipsite-sample="filled-sample">
-        <span>{isSample ? "Showing a labeled sample letter with realistic details." : "Showing your letter."} Edit any field or restore the sample — nothing is uploaded.</span>
+        <span aria-live="polite">{sampleNotice || (isSample ? "Showing a labeled sample letter with realistic details." : "Showing your letter.")} Edit any field or restore the sample — nothing is uploaded.</span>
         {preset === "hardship" ? <span data-tool-disclaimer>{DISCLAIMER}</span> : <button type="button" className="text-button" onClick={loadSample}>Load filled sample</button>}
       </div>
     </section>
