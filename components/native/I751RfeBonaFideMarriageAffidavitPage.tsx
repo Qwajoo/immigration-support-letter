@@ -1,10 +1,10 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import content from "@/content/i-751-rfe-bona-fide-marriage-affidavit.json";
-import { buildLetter } from "@/lib/letter-engine";
+import { buildLetter, I751_RFE_AFFIDAVIT_INPUT } from "@/lib/letter-engine";
 import { uiStringsFor } from "@/lib/ui-strings";
 import { SiteShell } from "@/components/site/SiteShell";
-import { LetterBuilderTool, I751_RFE_AFFIDAVIT_INPUT } from "./LetterBuilderTool";
+import { LetterBuilderTool } from "./LetterBuilderTool";
 import { FaqSection } from "./ContentSections";
 
 type SectionItem = { title: string; body: string };

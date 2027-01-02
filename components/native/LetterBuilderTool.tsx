@@ -6,6 +6,7 @@ import {
   FAMILY_SAMPLE_EVENT,
   FAMILY_SAMPLE_INPUT,
   I751_SUPPORT_SAMPLE_INPUT,
+  I751_RFE_AFFIDAVIT_INPUT,
   DISCLAIMER,
   DRAFT_MARK,
   INPUT_ID_TO_KEY,
@@ -54,31 +55,7 @@ const HARDSHIP_SAMPLE: LetterInput = {
   ].join("\n"),
 };
 
-export const I751_RFE_AFFIDAVIT_INPUT: LetterInput = {
-  ...SAMPLE_INPUT,
-  scenario: "Bona fide relationship",
-  destination: "United States",
-  signingLocation: "Inside the United States",
-  recipient: "U.S. Citizenship and Immigration Services",
-  writerName: "Daniel Reyes",
-  applicantName: "Elena Vargas",
-  applicantANumber: "",
-  relationship: "Close friend of both spouses",
-  knownDuration: "6 years",
-  letterDate: "January 2, 2027",
-  caseNumber: "IOE-0000000001",
-  writerAddress: "1815 Fulton Avenue, Sacramento, CA 95825",
-  writerPhone: "(916) 555-0137",
-  writerEmail: "daniel.reyes@example.com",
-  writerStatus: "",
-  specificFacts: [
-    "In October 2022, I helped Elena Vargas and Michael Chen move boxes into their shared apartment on Del Paso Boulevard in Sacramento, California, and ate dinner with them there afterward.",
-    "On April 16, 2023, I attended a family barbecue hosted by Elena Vargas and Michael Chen at their Sacramento apartment, where I met relatives from both families.",
-    "Since January 2024, I have visited Elena Vargas and Michael Chen at their home about twice a month and seen them share household costs, cooking, and care for their dog.",
-  ].join("\n"),
-  consent: "yes",
-  notary: false,
-};
+export { I751_RFE_AFFIDAVIT_INPUT };
 
 export function LetterBuilderTool({
   strings,
