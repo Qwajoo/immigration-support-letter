@@ -212,21 +212,25 @@ function cleanAuthReturnParams(): { hadStatus: boolean; here: string } {
     url.searchParams.delete("sign_in");
     try { window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`); } catch { /* history unavailable */ }
   }
-  return { hadStatus, here: `${url.pathname}${url.search}` };
+  return { hadStatus, here: `${url.pathname}${url.search}${url.hash}` };
 }
 
 /** Shared behavior for every Google redirect link: immediate feedback, double-click guard and a tab-local marker. */
 function useGoogleRedirectLink() {
   const [starting, setStarting] = useState(false);
   const startingRef = useRef(false);
-  useEffect(() => {
-    const reset = () => { startingRef.current = false; setStarting(false); };
-    window.addEventListener("pageshow", reset);
-    return () => window.removeEventListener("pageshow", reset);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const clearTimer = useCallback(() => {
+    if (timer.current !== null) { clearTimeout(timer.current); timer.current = null; }
   }, []);
+  useEffect(() => {
+    const reset = () => { clearTimer(); startingRef.current = false; setStarting(false); };
+    window.addEventListener("pageshow", reset);
+    return () => { window.removeEventListener("pageshow", reset); clearTimer(); };
+  }, [clearTimer]);
   const onClick = useCallback((event: ReactMouseEvent<HTMLAnchorElement>) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
-    if (startingRef.current) {
+    if (startingRef.current || event.detail > 1) {
       event.preventDefault();
       return;
     }
@@ -234,7 +238,9 @@ function useGoogleRedirectLink() {
     rememberGoogleRedirect();
     setStarting(true);
     loginStarted();
-  }, []);
+    clearTimer();
+    timer.current = setTimeout(() => { startingRef.current = false; setStarting(false); timer.current = null; }, 30000);
+  }, [clearTimer]);
   const style: CSSProperties = starting
     ? { ...look.signIn, background: "#eaf2f8", borderColor: "#152a3c", color: "#152a3c", cursor: "wait" }
     : look.signIn;
@@ -392,10 +398,14 @@ export function AccountAreaView({ account, layout = "menu", labels, planName, pr
               aria-busy={directGoogle.starting} onClick={directGoogle.onClick} style={directGoogle.style}>{directGoogle.starting ? "Opening Google…" : words.signIn}</a>
           : <button type="button" disabled data-shipsite-google-login="true" onClick={loginStarted} style={{ ...look.signIn, ...look.disabled }}>{account.status === "loading" ? words.signIn : words.comingSoon}</button>}
         {authNotice && account.status === "signed-out" ? (
-          <div role="status" aria-live="polite" style={layout === "list" ? { ...look.notice, position: "static", width: "100%" } : look.notice}>
-            <p style={{ margin: 0 }}>Google sign-in was canceled or did not finish. You are still signed out.</p>
+          <div role="alert" style={layout === "list" ? { ...look.notice, position: "static", width: "100%" } : look.notice}>
+            <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: "0.5rem" }}>
+              <p style={{ margin: 0 }}>Google sign-in was canceled or did not finish. You are still signed out. You can still build a letter without an account, or try signing in again.</p>
+              <button type="button" aria-label={words.close} onClick={() => setAuthNotice(false)}
+                style={{ flex: "0 0 auto", border: 0, background: "transparent", color: "inherit", font: "inherit", lineHeight: 1.2, cursor: "pointer", padding: "2px 4px" }}>&times;</button>
+            </div>
             <a href={`/api/auth/google/start?returnTo=${encodeURIComponent(here)}`} data-shipsite-google-login="true"
-              aria-busy={retryGoogle.starting} onClick={retryGoogle.onClick}
+              aria-busy={retryGoogle.starting} onClick={(event) => { setAuthNotice(false); retryGoogle.onClick(event); }}
               style={{ ...retryGoogle.style, justifyContent: "center" }}>{retryGoogle.starting ? "Opening Google…" : "Try signing in again"}</a>
           </div>
         ) : null}

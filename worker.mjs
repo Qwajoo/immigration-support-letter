@@ -1,4 +1,4 @@
-import { handleShipsiteAuth } from "./lib/shipsite-auth.mjs";
+import { handleShipsiteAuth, safeSiteDestination } from "./lib/shipsite-auth.mjs";
 import { handleShipsiteRelay } from "./lib/shipsite-relay.mjs";
 import siteConfig from "./lib/site-config.json";
 import { verifyWebhook } from "@waffo/pancake-ts";
@@ -343,9 +343,11 @@ function directGoogleFallback(request, env, path) {
   if (wantsJsonStrict(request)) {
     return sessionJson({ error: "google_auth_not_configured" }, 409);
   }
+  const target = new URL(safeSiteDestination(new URL(request.url).searchParams.get("returnTo"), origin));
+  target.searchParams.set("sign_in_error", "google_auth_not_configured");
   return new Response(null, {
     status: 302,
-    headers: { Location: origin + "/?sign_in=google_auth_not_configured", "Cache-Control": "no-store" },
+    headers: { Location: target.toString(), "Cache-Control": "no-store" },
   });
 }
 
