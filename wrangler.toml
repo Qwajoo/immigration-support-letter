@@ -80,6 +80,8 @@ NEXT_PUBLIC_SITE_URL = "https://immigrationsupportletter.com"
 SHIPSITE_ENVIRONMENT = "production"
 SHIPSITE_PROJECT_ID = "prj_e3615f2b-8e7"
 WAFFO_STORE_ID = "STO_0tYIWAKvxoQKMGlaeQ2uZR"
+WAFFO_PRODUCT_SINGLE = "PROD_2uXKPK2abk2HV6FqBEVQOl"
+WAFFO_PRODUCT_FAMILY_5 = "PROD_2CEmwgc0EEib0GZDmtRsxJ"
 
 [[env.production.d1_databases]]
 binding = "DB"
