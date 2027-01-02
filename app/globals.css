@@ -302,6 +302,11 @@ select.ss-field-control {
   border: 0; padding: 8px 10px; min-height: 44px; font-size: 14px; font-weight: 500; cursor: pointer; border-radius: 6px;
 }
 .text-button:hover { background: var(--surface-alt); color: var(--accent-hover); }
+.letter-builder .quiet-actions .text-button:disabled {
+  background: transparent; color: var(--text-muted); text-decoration: none; cursor: default;
+}
+.letter-builder .preview-tips { border-inline-start: 3px solid var(--highlight); padding-inline-start: 10px; }
+.letter-builder .preview-tips .field-hint { font-size: 13px; line-height: 1.45; }
 
 .tool-more { background: var(--surface-alt); border-radius: 8px; padding: 0 12px; }
 .tool-more summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-size: 13.5px; font-weight: 600; color: var(--accent); }
@@ -313,7 +318,7 @@ select.ss-field-control {
 .preview-part { background: var(--surface-alt); border-radius: 10px; padding: 12px; gap: 10px; }
 .preview-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 .preview-label { font-weight: 700; font-size: 14px; }
-.draft-watermark-badge { font-size: 12px; background: var(--accent-soft); color: var(--accent); padding: 4px 10px; border-radius: 6px; font-weight: 600; }
+.draft-watermark-badge { font-size: 12px; color: var(--text-muted); font-weight: 500; }
 .paper-stage { display: flex; justify-content: center; }
 .paper-wrap { width: 100%; max-width: 560px; }
 .paper {
@@ -327,7 +332,7 @@ select.ss-field-control {
   pointer-events: none; font-family: var(--font-sans); font-weight: 800; font-size: 34px;
   color: rgba(22, 50, 79, 0.11); transform: rotate(-24deg); white-space: nowrap; letter-spacing: 0.08em;
 }
-.paper-body { position: relative; z-index: 1; }
+.paper-body { position: relative; z-index: 1; overflow-wrap: anywhere; }
 .paper-body p { margin-bottom: 8px; }
 .p-re { margin-top: 6px; }
 .p-decl-caption { margin-top: 10px; }
@@ -347,6 +352,10 @@ select.ss-field-control {
 .export-status { font-size: 13px; color: var(--text-muted); }
 .unlock-note { background: var(--highlight-soft); border-radius: 8px; padding: 10px 12px; }
 .unlock-note p { font-size: 13px; color: #113f3d; line-height: 1.45; }
+.letter-builder .unlock-note { background: transparent; border-radius: 0; padding: 8px 0 0; border-top: 1px solid var(--line); }
+.letter-builder .unlock-note p { color: var(--text-muted); }
+.letter-builder .unlock-note a { color: var(--accent); font-weight: 600; text-decoration: underline; }
+.letter-builder .unlock-note a:focus-visible { outline: 2px solid var(--highlight); outline-offset: 3px; }
 .tool-sample-bar {
   display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
   padding: 6px 18px 10px; font-size: 13px; color: var(--text-muted);
