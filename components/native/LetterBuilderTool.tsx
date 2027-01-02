@@ -6,6 +6,7 @@ import {
   FAMILY_SAMPLE_EVENT,
   FAMILY_SAMPLE_INPUT,
   I751_SUPPORT_SAMPLE_INPUT,
+  I751_RFE_AFFIDAVIT_INPUT,
   DISCLAIMER,
   DRAFT_MARK,
   INPUT_ID_TO_KEY,
@@ -54,12 +55,14 @@ const HARDSHIP_SAMPLE: LetterInput = {
   ].join("\n"),
 };
 
+export { I751_RFE_AFFIDAVIT_INPUT };
+
 export function LetterBuilderTool({
   strings,
   preset,
 }: {
   strings: UiStrings;
-  preset?: "marriage-affidavit" | "i-751-support" | "hardship" | "relationship-affidavit";
+  preset?: "marriage-affidavit" | "i-751-support" | "hardship" | "relationship-affidavit" | "i-751-rfe-affidavit";
 }) {
   const defaultInput =
     preset === "marriage-affidavit"
@@ -68,7 +71,7 @@ export function LetterBuilderTool({
         ? I751_SUPPORT_SAMPLE_INPUT
         : preset === "relationship-affidavit"
           ? RELATIONSHIP_AFFIDAVIT_INPUT
-          : preset === "hardship" ? HARDSHIP_SAMPLE : SAMPLE_INPUT;
+          : preset === "hardship" ? HARDSHIP_SAMPLE : preset === "i-751-rfe-affidavit" ? I751_RFE_AFFIDAVIT_INPUT : SAMPLE_INPUT;
   const storageKey =
     preset === "marriage-affidavit"
       ? "isl_marriage_affidavit_draft_v1"
@@ -76,7 +79,7 @@ export function LetterBuilderTool({
         ? "isl_i751_support_draft_v1"
         : preset === "relationship-affidavit"
           ? "isl_relationship_affidavit_draft_v1"
-          : preset === "hardship" ? "isl_hardship_draft_v1" : STORAGE_KEY;
+          : preset === "hardship" ? "isl_hardship_draft_v1" : preset === "i-751-rfe-affidavit" ? "isl_i751_rfe_affidavit_draft_v1" : STORAGE_KEY;
   const [input, setInput] = useState<LetterInput>(() => ({ ...defaultInput }));
   const [state, setState] = useState<"idle" | "working" | "result" | "error">("idle");
   const [buildCount, setBuildCount] = useState(0);
@@ -388,7 +391,7 @@ export function LetterBuilderTool({
     >
       <div className="tool-topbar">
         <div className="tool-topbar-title">
-          {preset === "hardship" ? <h2 className="ss-field-label">Load the Extreme Hardship Sample</h2> : <strong>{L("toolInputHeading", "Guided letter builder")}</strong>}
+          {preset === "hardship" ? <h2 className="ss-field-label">Load the Extreme Hardship Sample</h2> : preset === "i-751-rfe-affidavit" ? <strong>I-751 RFE affidavit preset (Bona fide relationship)</strong> : <strong>{L("toolInputHeading", "Guided letter builder")}</strong>}
           <span className="tool-index-summary">{letter.wordCount} words · {letter.pageCount} {letter.pageCount === 1 ? "page" : "pages"} · § 1746 declaration</span>
         </div>
         {preset === "hardship" ? <button type="button" className="text-button" onClick={loadSample}>Load filled sample</button> : <p className="tool-topbar-disclaimer" data-tool-disclaimer>{DISCLAIMER}</p>}
@@ -402,6 +405,7 @@ export function LetterBuilderTool({
             {textField("applicant-name", L("applicantNameLabel", "Applicant's full name"), "applicantName", "Daniel Reyes")}
             {textField("relationship", L("relationshipLabel", "Your relationship to the applicant"), "relationship", "Aunt of the applicant")}
             {textField("known-duration", L("knownDurationLabel", "How long you have known them"), "knownDuration", "18 years")}
+            {preset === "i-751-rfe-affidavit" && textField("case-number", "Case or receipt number from the RFE", "caseNumber", "A-Number or receipt number")}
             <div className="field-span-2">
               <div className="ss-field">
                 <label className="ss-field-label" htmlFor="field-specific-facts">{preset === "hardship" ? "What did you see? What would change, and why?" : L("specificFactsLabel", "Specific facts you personally witnessed")}</label>
@@ -449,11 +453,11 @@ export function LetterBuilderTool({
           </div>
 
           <details className="ss-tool-more tool-more">
-            <summary>{L("moreOptionsLabel", "More options: recipient, sender details and declaration")}</summary>
+            <summary>{preset === "i-751-rfe-affidavit" ? "More options: recipient, sender details, § 1746 consent and optional notary block" : L("moreOptionsLabel", "More options: recipient, sender details and declaration")}</summary>
             {preset === "hardship" && <div className="ss-fields tool-fields" data-columns="2">{settings}</div>}
             <div className="ss-fields secondary-grid" data-columns="2">
               {textField("recipient", L("recipientLabel", "Recipient / agency"), "recipient", "U.S. Citizenship and Immigration Services")}
-              {textField("case-number", L("caseNumberLabel", "Case number (optional)"), "caseNumber", "A-Number or receipt number")}
+              {preset !== "i-751-rfe-affidavit" && textField("case-number", L("caseNumberLabel", "Case number (optional)"), "caseNumber", "A-Number or receipt number")}
               {textField("writer-address", L("writerAddressLabel", "Writer's address"), "writerAddress", "Street, city, state and ZIP")}
               {textField("writer-phone", L("writerPhoneLabel", "Writer's phone"), "writerPhone", "(555) 555-0100")}
               {textField("writer-email", L("writerEmailLabel", "Writer's email"), "writerEmail", "name@example.com")}
